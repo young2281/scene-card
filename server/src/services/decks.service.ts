@@ -82,7 +82,8 @@ function newCoverPath(ownerId: string, deckId: number): string {
 
 // 공개 주소 만들기 (DB cover_url에 저장하는 값)
 function coverPublicUrl(path: string): string {
-  return getSupabase().storage.from(COVER_BUCKET).getPublicUrl(path).data.publicUrl;
+  return getSupabase().storage.from(COVER_BUCKET).getPublicUrl(path).data
+    .publicUrl;
 }
 
 // 공개 주소 → Storage 안 파일 위치 (지우기 · 복사할 때 필요)
@@ -136,10 +137,10 @@ async function getMyDeckRow(ownerId: string, deckId: number) {
 // ── 1) 공유 덱 목록 (대시보드) ──
 // ?category=daily  주제 필터 (DB 조건)
 // ?q=hello         검색: 제목 · 만든 사람 이름 · 대표 문장(첫 카드 원문) (12/2 결정: 셋 다)
-// ?sort=recent     최근 수정순. 없으면 인기순 = 저장 수 많은 순, 같으면 최근 수정순 (EnglishCard와 같음)
-// 페이지 나누기는 안 함 (EnglishCard도 안 나눔). 공유 덱이 수백 개를 넘으면 그때 .range()로 나누기
+// ?sort=recent     최근 수정순. 없으면 인기순 = 저장 수 많은 순, 같으면 최근 수정순
+// 페이지 나누기는 안 함. 공유 덱이 수백 개를 넘으면 그때 .range()로 나누기
 //
-// 방식: 조건에 맞는 공개 덱을 전부 가져온 뒤, 검색 · 정렬은 서버(JS)에서 (EnglishCard와 같음)
+// 방식: 조건에 맞는 공개 덱을 전부 가져온 뒤, 검색 · 정렬은 서버(JS)에서
 //   이유: 검색할 칸이 덱 · 프로필 · 카드 세 테이블에 나뉘어 있어서 DB 조건 하나로 쓰기 어렵고,
 //         저장 수도 따로 세야 해서 DB의 .order()로 정렬할 수 없음
 export async function listPublicDecks(query: unknown) {
@@ -153,7 +154,9 @@ export async function listPublicDecks(query: unknown) {
   let req = getSupabase()
     .from("decks")
     // 만든 사람은 공개해도 되는 두 칸만 + 대표 문장 · 썸네일용으로 카드의 원문 · 영상 id만
-    .select("*, profiles(name, avatar), deck_cards(position, cards(original, video_id))")
+    .select(
+      "*, profiles(name, avatar), deck_cards(position, cards(original, video_id))",
+    )
     .eq("is_public", true)
     .eq("is_saved", false) // 원본만 (저장한 덱은 공개 금지라 원래 안 나오지만 한 번 더)
     .gt("card_count", 0) // 빈 덱은 보여 줄 게 없음 (card_count는 트리거가 정확히 유지)
@@ -183,8 +186,8 @@ export async function listPublicDecks(query: unknown) {
   // 검색: 소문자로 바꿔서 "포함하는지" (Hello / hello 둘 다 찾음)
   const found = needle
     ? list.filter((d) =>
-        [d.deck.title, d.owner?.name ?? "", d.sampleSentence].some(
-          (text) => text.toLowerCase().includes(needle),
+        [d.deck.title, d.owner?.name ?? "", d.sampleSentence].some((text) =>
+          text.toLowerCase().includes(needle),
         ),
       )
     : list;
@@ -231,18 +234,21 @@ export async function getPublicDeck(idParam: string) {
 export async function listMyDecks(ownerId: string) {
   const { data, error } = await getSupabase()
     .from("decks")
-    .select("*, deck_cards(position, cards(video_id))") // 첫 카드 영상 = 표지 없을 때 썸네일
+    .select("*, deck_cards(card_id, position, cards(video_id))") // card_id: cardIds용 / cards.video_id: 표지 없을 때 썸네일
     .eq("owner_id", ownerId)
     .order("updated_at", { ascending: false }); // 최근 수정순 (12/2 결정)
   if (error) throwDatabaseError(error);
   return (data ?? []).map((r) => {
-    const first =
-      [...(r.deck_cards ?? [])]
-        .sort((a, b) => a.position - b.position)
-        .find((l) => l.cards)?.cards ?? null;
+    const links = [...(r.deck_cards ?? [])].sort(
+      (a, b) => a.position - b.position,
+    ); // 덱 안 순서대로
+    const first = links.find((l) => l.cards)?.cards ?? null;
     return {
       deck: deckFromDatabase(r), // deck.isSaved로 "만든 덱 / 저장한 덱" 탭을 나눔
       coverVideoId: first?.video_id ?? null, // 표지(coverUrl)가 없을 때 이 영상 썸네일을 보여 줌
+      // 이 덱에 든 카드 id (덱 안 순서). DB 칸이 아니라 deck_cards를 읽어 응답에 붙이는 값 (12/2 결정: 옵션 A)
+      //   클라이언트: 모든 덱의 cardIds에 없는 내 카드 = "정리 안 된 카드", 뒤집으면 카드 → 덱 이름도 앎
+      cardIds: links.map((l) => l.card_id),
     };
   });
 }
@@ -319,13 +325,17 @@ export async function deleteDeck(
   const deckId = numericId(idParam);
   const row = await getMyDeckRow(ownerId, deckId); // 없거나 남의 덱이면 404
   const db = getSupabase();
-  const withCards = ((query ?? {}) as Record<string, unknown>).withCards === "true";
+  const withCards =
+    ((query ?? {}) as Record<string, unknown>).withCards === "true";
 
   // 같이 지울 카드 고르기: 이 덱의 카드 중 "내 다른 덱에는 없는" 카드만
   // (다른 덱에도 들어 있는 카드를 지우면 그 덱에서도 사라지니까 남김)
   let onlyHere: number[] = [];
   if (withCards) {
-    const links = await db.from("deck_cards").select("card_id").eq("deck_id", deckId);
+    const links = await db
+      .from("deck_cards")
+      .select("card_id")
+      .eq("deck_id", deckId);
     if (links.error) throwDatabaseError(links.error);
     const ids = (links.data ?? []).map((l) => l.card_id);
     if (ids.length) {
@@ -343,11 +353,19 @@ export async function deleteDeck(
   // 순서: 덱 삭제 → 카드 삭제 → 표지 파일 삭제 (한 트랜잭션은 아님)
   //   덱을 먼저 지우는 이유: 카드 삭제가 실패해도 카드는 "정리 안 된 카드"로 저장소에 남을 뿐 데이터가 깨지지 않음
   //   표지 파일(Storage)은 DB 밖이라 트랜잭션으로 묶을 수 없음 → 맨 마지막에, 실패하면 로그만
-  const { error } = await db.from("decks").delete().eq("id", deckId).eq("owner_id", ownerId);
+  const { error } = await db
+    .from("decks")
+    .delete()
+    .eq("id", deckId)
+    .eq("owner_id", ownerId);
   if (error) throwDatabaseError(error);
 
   if (onlyHere.length) {
-    const delCards = await db.from("cards").delete().eq("owner_id", ownerId).in("id", onlyHere);
+    const delCards = await db
+      .from("cards")
+      .delete()
+      .eq("owner_id", ownerId)
+      .in("id", onlyHere);
     if (delCards.error) throwDatabaseError(delCards.error);
   }
 
@@ -418,7 +436,10 @@ export async function setDeckCards(
   }
 
   // 지우기 → 넣기 순서. 넣기가 실패하면 덱이 빈 채로 남지 않게, 지우기 전 연결을 기억해 뒀다가 되돌림
-  const before = await db.from("deck_cards").select("card_id, position").eq("deck_id", deckId);
+  const before = await db
+    .from("deck_cards")
+    .select("card_id, position")
+    .eq("deck_id", deckId);
   if (before.error) throwDatabaseError(before.error);
 
   const del = await db.from("deck_cards").delete().eq("deck_id", deckId);
@@ -432,7 +453,9 @@ export async function setDeckCards(
     const ins = await db.from("deck_cards").insert(rows);
     if (ins.error) {
       if (before.data?.length)
-        await db.from("deck_cards").insert(before.data.map((l) => ({ deck_id: deckId, ...l }))); // 되돌리기
+        await db
+          .from("deck_cards")
+          .insert(before.data.map((l) => ({ deck_id: deckId, ...l }))); // 되돌리기
       throwDatabaseError(ins.error);
     }
   }
@@ -496,7 +519,9 @@ export async function saveDeck(
     // 복사가 실패하면 null 그대로 → 클라이언트가 첫 카드 썸네일을 보여 줌 (저장 자체는 계속)
     const sourceCover = coverPathFromUrl(source.deck.coverUrl);
     if (sourceCover) {
-      const cp = await db.storage.from(COVER_BUCKET).copy(sourceCover, newCover);
+      const cp = await db.storage
+        .from(COVER_BUCKET)
+        .copy(sourceCover, newCover);
       if (!cp.error) {
         const upd = await db
           .from("decks")
@@ -540,15 +565,31 @@ export async function saveDeck(
   } catch (err) {
     // 정리: 만든 카드 → 만든 덱(연결은 cascade로 같이) → 복사한 표지 파일. 정리 중 실패는 로그만
     if (createdCardIds.length) {
-      const c = await db.from("cards").delete().eq("owner_id", ownerId).in("id", createdCardIds);
+      const c = await db
+        .from("cards")
+        .delete()
+        .eq("owner_id", ownerId)
+        .in("id", createdCardIds);
       if (c.error) console.error("[saveDeck cleanup cards]", c.error);
     }
-    const d = await db.from("decks").delete().eq("id", newDeck.id).eq("owner_id", ownerId);
+    const d = await db
+      .from("decks")
+      .delete()
+      .eq("id", newDeck.id)
+      .eq("owner_id", ownerId);
     if (d.error) console.error("[saveDeck cleanup deck]", d.error);
     await db.storage.from(COVER_BUCKET).remove([newCover]);
     throw err; // 원래 에러는 그대로 errorHandler로
   }
-  return deckFromDatabase(newDeck);
+  // newDeck은 deck_cards를 넣기 전에 읽은 줄이라 card_count가 0 → 트리거가 센 값을 다시 읽어서 돌려줌 (12/2 curl 테스트에서 발견)
+  const fresh = await db
+    .from("decks")
+    .select("*")
+    .eq("id", newDeck.id)
+    .eq("owner_id", ownerId)
+    .single();
+  if (fresh.error) throwDatabaseError(fresh.error);
+  return deckFromDatabase(fresh.data!);
 }
 
 // ── 10) 표지 올리기/바꾸기 (PUT /api/decks/:id/cover) ──
@@ -574,7 +615,10 @@ export async function uploadDeckCover(
 
   const { data, error } = await db
     .from("decks")
-    .update({ cover_url: coverPublicUrl(path), updated_at: new Date().toISOString() })
+    .update({
+      cover_url: coverPublicUrl(path),
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", deckId)
     .eq("owner_id", ownerId)
     .select("*")
