@@ -1,0 +1,592 @@
+/* SceneCard 확장 사이드바 — 라이트 · 그레이 · 글래스 · 노랑 컨셉 */
+#sc-sidebar,
+#sc-sidebar * {
+  box-sizing: border-box;
+}
+/* 너비 조절 손잡이: 왼쪽 가장자리 */
+#sc-sidebar .sc-resize {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  z-index: 5;
+  cursor: ew-resize;
+  touch-action: none;
+}
+#sc-sidebar .sc-resize::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 4px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 2px;
+  background: #c9cdd4;
+  opacity: 0;
+  transition: opacity 120ms ease, background 120ms ease;
+}
+#sc-sidebar:hover .sc-resize::after,
+#sc-sidebar .sc-resize:focus-visible::after,
+#sc-sidebar.sc-resizing .sc-resize::after {
+  opacity: 1;
+}
+#sc-sidebar .sc-resize:hover::after,
+#sc-sidebar.sc-resizing .sc-resize::after {
+  background: #c9b71e;
+}
+#sc-sidebar .sc-resize:focus-visible {
+  outline: none;
+}
+/* 높이 조절 손잡이: 아래 가장자리 */
+#sc-sidebar .sc-resize-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  z-index: 5;
+  cursor: ns-resize;
+  touch-action: none;
+}
+#sc-sidebar .sc-resize-h::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 44px;
+  height: 4px;
+  margin-left: -22px;
+  border-radius: 2px;
+  background: #c9cdd4;
+  opacity: 0;
+  transition: opacity 120ms ease, background 120ms ease;
+}
+#sc-sidebar:hover .sc-resize-h::after,
+#sc-sidebar .sc-resize-h:focus-visible::after,
+#sc-sidebar.sc-resizing .sc-resize-h::after {
+  opacity: 1;
+}
+#sc-sidebar .sc-resize-h:hover::after {
+  background: #c9b71e;
+}
+#sc-sidebar .sc-resize-h:focus-visible {
+  outline: none;
+}
+/* 드래그 중에는 글자가 선택되지 않게 */
+#sc-sidebar.sc-resizing {
+  user-select: none;
+}
+
+#sc-sidebar [hidden] {
+  display: none !important;
+}
+
+#sc-sidebar {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  width: 460px;
+  min-width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #1f2125;
+  border: 1px solid #dcdfe4;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(20, 24, 32, 0.18);
+  z-index: 2147483647;
+  font-family: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  overflow: hidden;
+}
+#sc-sidebar button,
+#sc-sidebar input,
+#sc-sidebar textarea,
+#sc-sidebar select {
+  font-family: inherit;
+}
+
+/* ── 헤더: 스크립트 · 저장할 덱 ── */
+#sc-sidebar .sc-top {
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid #e1e3e8;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+#sc-sidebar .sc-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#sc-sidebar .sc-title-row h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  flex: 1;
+}
+#sc-sidebar .sc-sub {
+  font-size: 12px;
+  color: #8a8e97;
+}
+#sc-sidebar .sc-close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #8a8e97;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+#sc-sidebar .sc-close:hover {
+  color: #1f2125;
+}
+#sc-sidebar .sc-deck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #3a3d44;
+}
+#sc-sidebar .sc-deck select {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  color: #1f2125;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  opacity: 1;
+}
+#sc-sidebar .sc-hint {
+  font-size: 12px;
+  color: #8a8e97;
+  line-height: 1.5;
+}
+
+/* ── 스크립트 목록 ── */
+#sc-sidebar .sc-list {
+  position: relative; /* 행 offsetTop 기준 + 자동 스크롤 컨테이너 */
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#sc-sidebar .sc-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: transparent;
+  transition: background 200ms ease;
+}
+/* 지금 재생 중인 줄: 틀 없이 옅은 노랑 배경만 */
+#sc-sidebar .sc-row.sc-active {
+  background: rgba(242, 234, 78, 0.22);
+}
+#sc-sidebar .sc-row.sc-inedit {
+  background: rgba(242, 234, 78, 0.18);
+  box-shadow: inset 0 0 0 1px #c9b71e;
+}
+#sc-sidebar .sc-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+#sc-sidebar .sc-time-btn {
+  flex-shrink: 0;
+  height: 28px;
+  margin-top: 6px;
+  padding: 0 10px;
+  border: 1px solid #e1e3e8;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #3a3d44;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+#sc-sidebar .sc-time-btn::before {
+  content: "";
+  border-left: 7px solid currentColor;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+}
+#sc-sidebar .sc-time-btn:hover,
+#sc-sidebar .sc-time-btn:focus-visible {
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  border-color: #c9b71e;
+  color: #000;
+  outline: none;
+}
+#sc-sidebar .sc-text {
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #3a3d44;
+}
+#sc-sidebar .sc-row.sc-active .sc-text {
+  color: #1f2125;
+  font-weight: 600;
+}
+
+/* 해석 토글 */
+#sc-sidebar .sc-trans-btn {
+  height: 40px;
+  padding: 0 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 20px;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  color: #3a3d44;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#sc-sidebar .sc-trans-btn svg {
+  transition: transform 160ms ease;
+}
+#sc-sidebar .sc-trans-btn.open {
+  border-color: #c9b71e;
+  background: #fefceb;
+  color: #1f2125;
+}
+#sc-sidebar .sc-trans-btn.open svg {
+  transform: rotate(180deg);
+}
+#sc-sidebar .sc-ko-block {
+  margin: 0 4px 0 52px;
+  padding: 10px 12px;
+  background: #f4f5f7;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #3a3d44;
+  line-height: 1.5;
+}
+
+/* 저장 버튼: ＋ → ✓ */
+#sc-sidebar .sc-save {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  border: 1px solid #c9cdd4;
+  background: #ffffff;
+  color: #1f2125;
+  cursor: pointer;
+}
+#sc-sidebar .sc-save:hover {
+  border-color: #c9b71e;
+}
+#sc-sidebar .sc-save.saved {
+  border: 0;
+  background: #2a9d5c;
+  color: #fff;
+}
+
+/* ── 카드 다듬기 ── */
+#sc-sidebar .sc-editor {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid #e1e3e8;
+  background: #f7f8fa;
+  box-shadow: 0 -12px 24px rgba(20, 24, 32, 0.08);
+}
+#sc-sidebar .sc-ed-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+#sc-sidebar .sc-note {
+  flex: 1;
+  font-size: 12px;
+  color: #8a8e97;
+}
+#sc-sidebar .sc-editor textarea {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  color: #1f2125;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+#sc-sidebar .sc-ko input {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  color: #1f2125;
+  font-size: 13px;
+  outline: none;
+}
+#sc-sidebar .sc-editor textarea:focus,
+#sc-sidebar .sc-ko input:focus {
+  border-color: #c9b71e;
+}
+#sc-sidebar .sc-attach {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -4px; /* 영어 문장 입력칸에 바짝 붙여서, 이 문장에 대한 버튼임이 보이게 */
+  font-size: 12px;
+  color: #8a8e97;
+}
+#sc-sidebar .sc-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 8px;
+  background: #e1e3e8;
+}
+#sc-sidebar .sc-chip {
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border-radius: 15px;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  color: #3a3d44;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#sc-sidebar .sc-chip[aria-disabled="true"] {
+  border-color: #e6e8ec;
+  color: #b7bcc4;
+  cursor: not-allowed;
+}
+
+#sc-sidebar .sc-times {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#sc-sidebar .sc-time-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 4px 0 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #dcdfe4;
+  font-size: 12px;
+  color: #8a8e97;
+}
+#sc-sidebar .sc-time-field.bad {
+  border-color: #e5484d;
+}
+#sc-sidebar .sc-time-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #1f2125;
+  font-size: 15px;
+  outline: none;
+}
+#sc-sidebar .sc-now {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 0;
+  background: #eef0f3;
+  color: #3a3d44;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#sc-sidebar .sc-dash {
+  color: #8a8e97;
+}
+#sc-sidebar .sc-preview {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  color: #1f2125;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+#sc-sidebar .sc-preview.on {
+  border: 1px solid #c9b71e;
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  color: #000;
+}
+#sc-sidebar .sc-bad {
+  font-size: 12px;
+  color: #e5484d;
+}
+#sc-sidebar .sc-ed-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+#sc-sidebar .sc-grow {
+  flex: 1;
+}
+#sc-sidebar .sc-undo {
+  height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #8a8e97;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+#sc-sidebar .sc-done {
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 20px;
+  border: 1px solid #c9b71e;
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 현재 장면으로 */
+#sc-sidebar .sc-follow {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 19px;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  color: #1f2125;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(20, 24, 32, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#sc-sidebar .sc-empty {
+  padding: 24px 18px;
+  color: #8a8e97;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#sc-sidebar .sc-done:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ── 시작 · 끝 조절 버튼 줄 (12/2) ── */
+/* 시작 · 끝 칸 바로 아래. 버튼은 .sc-chip(윗 문장 ＋/−) 모양 그대로, 오른쪽 끝에 간격 고르기 */
+#sc-sidebar .sc-nudge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -2px;
+  font-size: 12px;
+  color: #8a8e97;
+}
+#sc-sidebar .sc-nudge .sc-step {
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 15px;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  color: #3a3d44;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── 새 덱 만들기 입력 줄 (12/2) ── */
+/* "저장할 덱" 바로 아래. 평소엔 hidden, 목록에서 "＋ 새 덱 만들기…"를 고르면 보임 */
+#sc-sidebar .sc-newdeck {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+/* 숨김은 파일 위쪽 #sc-sidebar [hidden] { display:none !important } 규칙이 처리 (팝업 로그인 폼 버그와 같은 원리) */
+#sc-sidebar .sc-newdeck input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid #dcdfe4;
+  font-size: 14px;
+  color: #1f2125;
+  background: #ffffff;
+}
+#sc-sidebar .sc-newdeck button {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#sc-sidebar .sc-newdeck .sc-newdeck-ok {
+  border-color: #c9b71e;
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+}
+
+/* 자막 언어 안내 (한국어 자막일 때만 보임) */
+#sc-sidebar .sc-warn {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff6db;
+  color: #6b5200;
+  font-size: 12px;
+  line-height: 1.5;
+}

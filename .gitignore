@@ -8,3 +8,6 @@ node_modules/
 
 # 지울 파일을 모아 둔 폴더
 _to_delete/
+
+# 리팩터링 전 백업 (config.js 포함이라 커밋 금지)
+_backup/

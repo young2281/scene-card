@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>SceneCard</title>
+    <style>
+      /* 팝업은 내용 크기만큼 열려서 너비를 직접 지정 */
+      body { font-family: system-ui, "Noto Sans KR", sans-serif; width: 300px; margin: 0; padding: 18px; color: #1f2125; background: #eef0f3; }
+      h1 { font-size: 18px; margin: 0 0 4px; }
+      .brand { display: inline-block; margin-left: 3px; padding: 1px 7px 2px; border-radius: 7px; color: #1f2125; background: #f2ea4e; box-shadow: 0 0 0 1px rgba(160,150,20,0.25), 0 3px 8px rgba(160,150,20,0.25); transform: rotate(-3deg); }
+      #status, .intro { font-size: 13px; color: #555; margin: 8px 0 18px; line-height: 1.5; }
+      /* hidden이 form의 display:flex에 지지 않게 */
+      [hidden] { display: none !important; }
+      form { display: flex; flex-direction: column; gap: 12px; }
+      label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #555; }
+      input { padding: 10px 12px; border: 1px solid #dcdfe4; border-radius: 9px; font-size: 14px; background: #fff; color: #1f2125; }
+      input:focus { outline: none; border-color: #c9b71e; }
+      button { padding: 11px; border: 1px solid #c9b71e; border-radius: 9px; background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%); color: #000; font-size: 14px; font-weight: 700; cursor: pointer; }
+      button:disabled { opacity: .6; cursor: default; }
+      #logout { background: #e7e9ee; color: #333; border: 1px solid #dcdfe4; }
+      #extract { width: 100%; margin-top: 12px; }
+      hr { border: none; border-top: 1px solid #dcdfe4; margin: 16px 0; }
+      #msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
+      .err { color: #e5484d; }
+      .ok { color: #2a9d5c; }
+    </style>
+  </head>
+  <body>
+    <h1>Scene<span class="brand">Card</span></h1>
+    <!-- 화면 두 개: 로그인됨(view-main) / 로그인 안 됨(view-login). popup.js가 하나만 보여 줌 -->
+    <section id="view-main" hidden>
+      <button id="extract" type="button">📝 문장 추출</button>
+      <hr />
+      <div id="status"></div>
+      <button id="logout">로그아웃</button>
+    </section>
+
+    <section id="view-login" hidden>
+      <div class="intro">로그인하면 유튜브에서 저장한 문장이 내 계정에 들어가요. 한 번 로그인하면 이 브라우저에서 계속 유지됩니다.</div>
+      <form id="form">
+      <label>이메일<input id="email" type="email" autocomplete="username" required /></label>
+      <label>비밀번호<input id="password" type="password" autocomplete="current-password" required /></label>
+      <button id="submit" type="submit">로그인</button>
+      </form>
+    </section>
+
+    <p id="msg"></p>
+
+    <!-- popup.js가 MSG를 써서 messages.js 먼저 -->
+    <script src="../messages.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

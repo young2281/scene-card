@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "SceneCard",
+  "version": "0.1.0",
+  "description": "유튜브 자막에서 문장을 골라 장면 카드로 저장해요",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "http://localhost:4000/*",
+    "https://*.supabase.co/*"
+  ],
+  "action": {
+    "default_title": "SceneCard",
+    "default_popup": "popup/popup.html"
+  },
+  "background": {
+    "service_worker": "background/index.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": [
+        "messages.js",
+        "content/youtube.js",
+        "content/dom.js",
+        "content/icons.js",
+        "content/resize.js",
+        "content/sidebar/translate.js",
+        "content/sidebar/top.js",
+        "content/sidebar/list.js",
+        "content/sidebar/editor.js",
+        "content/sidebar.js",
+        "content/main.js"
+      ],
+      "css": ["sidebar.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
