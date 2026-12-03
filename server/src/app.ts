@@ -6,6 +6,7 @@ import createAuthRouter from "./routes/auth.routes";
 import profilesRouter from "./routes/profiles.routes";
 import decksRouter from "./routes/decks.routes";
 import cardsRouter from "./routes/cards.routes";
+import translateRouter from "./routes/translate.routes";
 
 // app에 origins로 들어가서
 
@@ -35,6 +36,7 @@ export default function createApp(): Express {
   app.use("/api/profiles", profilesRouter); // 내 프로필 · 관리자 (전부 로그인 필요)
   app.use("/api/decks", decksRouter); // 공유 덱(로그인 X) + 내 덱(로그인 O) 섞임 → 라우트마다 isAuthenticated
   app.use("/api/cards", cardsRouter); // 내 카드 · 복습 (전부 로그인 필요)
+  app.use("/api/translate", translateRouter); // 자막 한 줄 해석 (로그인 필요, 12/2)
   app.use(notFound);
   app.use(errorHandler);
   return app;

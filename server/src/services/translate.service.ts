@@ -1,0 +1,95 @@
+// src/services/translate.service.ts
+// 역할: 영어 문장 → 한국어 해석. 캐시(translations 표)를 먼저 보고, 없으면 Google Cloud Translation(Basic v2)
+//   흐름: 문장 정리 → 캐시 조회 → (없으면) Google 호출 → 캐시 저장 → { translated, cached }
+//   키는 server/.env의 GOOGLE_TRANSLATE_API_KEY (확장 · 웹에는 절대 안 둠)
+// 공식 문서: https://cloud.google.com/translate/docs/basic/translating-text
+
+import { getSupabase, throwDatabaseError } from "../config/supabase";
+import { objectBody, textField } from "../utils/input";
+import HttpError from "../utils/httpError";
+
+const GOOGLE_URL = "https://translation.googleapis.com/language/translate/v2";
+const TARGETS = ["ko"]; // 지금은 한국어만. 다른 언어를 열려면 여기에 추가
+const MAX_LEN = 500; // 카드 문장(original) 최대 길이와 같게
+const GOOGLE_TIMEOUT_MS = 8_000; // 확장의 10초 제한보다 짧게 → 확장에는 "시간 초과" 대신 서버 메시지가 감
+
+export type TranslateResult = { translated: string; cached: boolean };
+
+// 캐시 키를 맞추려고 정리: "  Hello   world " → "Hello world"
+function normalize(text: string): string {
+  return text.trim().replace(/\s+/g, " ");
+}
+
+// ── Google 호출 ──
+async function callGoogle(text: string, target: string): Promise<string> {
+  const key = process.env.GOOGLE_TRANSLATE_API_KEY?.trim();
+  if (!key)
+    throw new HttpError(
+      503,
+      "번역 기능이 아직 설정되지 않았습니다. (서버 GOOGLE_TRANSLATE_API_KEY)",
+    );
+
+  let res: Response;
+  try {
+    // 키는 주소(?key=)로 보내는 게 Basic v2 방식. 이 요청은 서버 → Google이라 브라우저에 안 보임
+    res = await fetch(`${GOOGLE_URL}?key=${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      // format: "text" → 안 넣으면 HTML로 보고 ' 를 &#39; 처럼 바꿔서 돌려줌
+      body: JSON.stringify({ q: text, source: "en", target, format: "text" }),
+      signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
+    });
+  } catch {
+    throw new HttpError(502, "번역 서버에 연결하지 못했습니다.");
+  }
+  const json = (await res.json().catch(() => ({}))) as {
+    data?: { translations?: { translatedText?: string }[] };
+    error?: { message?: string };
+  };
+  if (!res.ok) {
+    // 키가 틀림 · API 사용 안 함 · 결제 계정 없음 등 → 원인은 서버 로그에만 (사용자에겐 짧게)
+    console.error("[translate] Google 오류", res.status, json.error?.message);
+    throw new HttpError(502, "번역 서버에 문제가 있습니다.");
+  }
+  const translated = json.data?.translations?.[0]?.translatedText;
+  if (!translated) throw new HttpError(502, "번역 결과가 비어 있습니다.");
+  return translated;
+}
+
+// ── POST /api/translate ──
+// body: { text, target? } → { translated, cached }
+export async function translate(body: unknown): Promise<TranslateResult> {
+  const b = objectBody(body);
+  const text = normalize(textField(b.text, "text", true, MAX_LEN)); // 필수 · 최대 500자
+  const target = b.target === undefined ? "ko" : textField(b.target, "target");
+  if (!TARGETS.includes(target))
+    throw new HttpError(400, "지원하지 않는 언어입니다.");
+
+  const db = getSupabase();
+
+  // 1) 캐시: 같은 문장 · 같은 언어가 있으면 Google을 안 부름 (돈 · 시간 절약)
+  const hit = await db
+    .from("translations")
+    .select("translated")
+    .eq("source_text", text)
+    .eq("target_lang", target)
+    .maybeSingle();
+  if (hit.error) throwDatabaseError(hit.error);
+  if (hit.data) return { translated: hit.data.translated, cached: true };
+
+  // 2) Google
+  const translated = await callGoogle(text, target);
+
+  // 3) 캐시에 저장. 두 요청이 동시에 와도 unique 덕분에 한 줄만 남음 (onConflict = 이미 있으면 덮어씀)
+  //    저장이 실패해도 번역 결과는 돌려줌 (캐시는 있으면 좋은 것이라서)
+  const saved = await db
+    .from("translations")
+    .upsert(
+      { source_text: text, target_lang: target, translated },
+      { onConflict: "source_text,target_lang" },
+    );
+  if (saved.error)
+    console.error("[translate] 캐시 저장 실패", saved.error.message);
+
+  return { translated, cached: false };
+}

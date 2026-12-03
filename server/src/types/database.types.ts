@@ -305,6 +305,31 @@ export type Database = {
           },
         ]
       }
+      // ✏️ 12/2 손으로 추가 (migration 20261202120000_translations_cache). db push 후 npm run types 하면 같은 내용으로 다시 생김
+      translations: {
+        Row: {
+          created_at: string
+          id: number
+          source_text: string
+          target_lang: string
+          translated: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          source_text: string
+          target_lang?: string
+          translated: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          source_text?: string
+          target_lang?: string
+          translated?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
