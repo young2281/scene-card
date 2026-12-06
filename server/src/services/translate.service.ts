@@ -1,8 +1,11 @@
 // src/services/translate.service.ts
-// 역할: 영어 문장 → 한국어 해석. 캐시(translations 표)를 먼저 보고, 없으면 Google Cloud Translation(Basic v2)
-//   흐름: 문장 정리 → 캐시 조회 → (없으면) Google 호출 → 캐시 저장 → { translated, cached }
-//   키는 server/.env의 GOOGLE_TRANSLATE_API_KEY (확장 · 웹에는 절대 안 둠)
+// 역할: 영어 문장 → 한국어 해석. 캐시(translations 표)를 먼저 보고, 없으면 번역 엔진 호출
+//   엔진 2개 (12/6): google = 기본 자동 번역 (Cloud Translation Basic v2)
+//                    ai     = "AI로 다시 해석" 버튼 (Gemini). 숙어 · 끊긴 자막을 자연스럽게
+//   흐름: 문장 정리 → 캐시 조회(문장 · 언어 · 엔진) → (없으면) 엔진 호출 → 캐시 저장 → { translated, cached }
+//   키는 server/.env의 GOOGLE_TRANSLATE_API_KEY · GEMINI_API_KEY (확장 · 웹에는 절대 안 둠)
 // 공식 문서: https://cloud.google.com/translate/docs/basic/translating-text
+//            https://ai.google.dev/gemini-api/docs (generateContent)
 
 import { getSupabase, throwDatabaseError } from "../config/supabase";
 import { objectBody, textField } from "../utils/input";
@@ -12,6 +15,10 @@ const GOOGLE_URL = "https://translation.googleapis.com/language/translate/v2";
 const TARGETS = ["ko"]; // 지금은 한국어만. 다른 언어를 열려면 여기에 추가
 const MAX_LEN = 500; // 카드 문장(original) 최대 길이와 같게
 const GOOGLE_TIMEOUT_MS = 8_000; // 확장의 10초 제한보다 짧게 → 확장에는 "시간 초과" 대신 서버 메시지가 감
+const GEMINI_TIMEOUT_MS = 9_000; // AI는 1~3초쯤. 그래도 확장 10초 제한 안쪽으로
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+const ENGINES = ["google", "ai"] as const;
+type Engine = (typeof ENGINES)[number];
 
 export type TranslateResult = { translated: string; cached: boolean };
 
@@ -56,37 +63,88 @@ async function callGoogle(text: string, target: string): Promise<string> {
   return translated;
 }
 
+// ── Gemini 호출 (engine: "ai") ──
+// 모델 이름은 코드에 박지 않고 env로 (AI Studio에서 보이는 이름 그대로. 바꿀 때 코드 수정 X)
+async function callGemini(text: string): Promise<string> {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  const model = process.env.GEMINI_MODEL?.trim();
+  if (!key || !model)
+    throw new HttpError(503, "AI 해석이 아직 설정되지 않았습니다. (서버 GEMINI_API_KEY · GEMINI_MODEL)");
+
+  // 지시문: 해석 한 줄만 돌려받기 (설명 · 따옴표 · 원문 반복 없이 → 그대로 해석 칸에 넣음)
+  const prompt = [
+    "다음은 영어 영상 자막 한 줄이다. 자연스러운 한국어 구어체로 해석해라.",
+    "숙어 · 구동사는 글자 그대로가 아니라 뜻으로 옮기고, 문장이 중간에 끊겨 있어도 어색하지 않게 옮겨라.",
+    "해석 문장만 출력하고, 설명 · 따옴표 · 원문은 쓰지 마라.",
+    "",
+    text,
+  ].join("\n");
+
+  let res: Response;
+  try {
+    // 키는 헤더(x-goog-api-key)로. 서버 → Google이라 브라우저에 안 보임
+    res = await fetch(`${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+    });
+  } catch {
+    throw new HttpError(502, "AI 해석 서버에 연결하지 못했습니다.");
+  }
+  const json = (await res.json().catch(() => ({}))) as {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+    error?: { message?: string };
+  };
+  if (res.status === 429) // 무료 한도(분당 · 하루) 초과
+    throw new HttpError(429, "AI 해석 한도가 찼어요. 잠시 후 다시 해 주세요.");
+  if (!res.ok) {
+    console.error("[translate] Gemini 오류", res.status, json.error?.message);
+    throw new HttpError(502, "AI 해석 서버에 문제가 있습니다.");
+  }
+  const translated = json.candidates?.[0]?.content?.parts
+    ?.map((p) => p.text ?? "")
+    .join("")
+    .trim();
+  if (!translated) throw new HttpError(502, "AI 해석 결과가 비어 있습니다.");
+  return translated;
+}
+
 // ── POST /api/translate ──
-// body: { text, target? } → { translated, cached }
+// body: { text, target?, engine? } → { translated, cached }   engine 기본 "google", "ai" = Gemini
 export async function translate(body: unknown): Promise<TranslateResult> {
   const b = objectBody(body);
   const text = normalize(textField(b.text, "text", true, MAX_LEN)); // 필수 · 최대 500자
   const target = b.target === undefined ? "ko" : textField(b.target, "target");
   if (!TARGETS.includes(target))
     throw new HttpError(400, "지원하지 않는 언어입니다.");
+  const engine = (b.engine === undefined ? "google" : b.engine) as Engine;
+  if (!ENGINES.includes(engine))
+    throw new HttpError(400, "지원하지 않는 번역 방식입니다.");
 
   const db = getSupabase();
 
-  // 1) 캐시: 같은 문장 · 같은 언어가 있으면 Google을 안 부름 (돈 · 시간 절약)
+  // 1) 캐시: 같은 문장 · 같은 언어 · 같은 엔진이 있으면 다시 안 부름 (돈 · 한도 · 시간 절약)
   const hit = await db
     .from("translations")
     .select("translated")
     .eq("source_text", text)
     .eq("target_lang", target)
+    .eq("engine", engine)
     .maybeSingle();
   if (hit.error) throwDatabaseError(hit.error);
   if (hit.data) return { translated: hit.data.translated, cached: true };
 
-  // 2) Google
-  const translated = await callGoogle(text, target);
+  // 2) 엔진 호출 (ai는 지금 한국어만 지시문에 맞춰 둠)
+  const translated = engine === "ai" ? await callGemini(text) : await callGoogle(text, target);
 
   // 3) 캐시에 저장. 두 요청이 동시에 와도 unique 덕분에 한 줄만 남음 (onConflict = 이미 있으면 덮어씀)
   //    저장이 실패해도 번역 결과는 돌려줌 (캐시는 있으면 좋은 것이라서)
   const saved = await db
     .from("translations")
     .upsert(
-      { source_text: text, target_lang: target, translated },
-      { onConflict: "source_text,target_lang" },
+      { source_text: text, target_lang: target, engine, translated },
+      { onConflict: "source_text,target_lang,engine" },
     );
   if (saved.error)
     console.error("[translate] 캐시 저장 실패", saved.error.message);
