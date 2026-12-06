@@ -14,6 +14,9 @@ export const updateCard = (id: number, patch: CardPatch) =>
 // 문장 하나 번역 (POST /api/translate: 서버 캐시 → 없으면 Google). 카드 편집에서 영어를 고치면 부름
 export const translateSentence = (text: string) =>
   apiClient.post<{ translated: string }>("/api/translate", { text }).then((d) => d.translated);
+// AI(Gemini)로 다시 해석 (같은 주소에 engine: "ai"). "AI로 다시 해석" 버튼을 눌렀을 때만 부름 · 서버가 문장별로 캐시
+export const translateSentenceAi = (text: string) =>
+  apiClient.post<{ translated: string }>("/api/translate", { text, engine: "ai" }).then((d) => d.translated);
 
 export const deleteCard = (id: number) => apiClient.delete<null>(`/api/cards/${id}`); // DELETE → data 없음
 // (카드 만들기 POST /api/cards 는 확장 전용이라 웹엔 없음)

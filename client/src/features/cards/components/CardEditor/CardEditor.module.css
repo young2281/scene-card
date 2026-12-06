@@ -170,3 +170,33 @@
   overflow-y: auto;
   resize: none;
 }
+
+/* "AI로 다시 해석" 줄: 해석 칸 바로 아래 오른쪽에 작게 (12/6) */
+.aiRow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: -4px;
+}
+.aiBtn {
+  padding: 4px 10px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.aiBtn:hover {
+  background: var(--accent-light);
+}
+.aiBtn[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+.aiError {
+  font-size: 12px;
+  color: var(--due); /* .error와 같은 빨강 */
+}

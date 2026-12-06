@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Card } from "../../types";
 import { useUpdateCard } from "../../hooks/useUpdateCard";
 import { useSentenceTranslation } from "../../hooks/useSentenceTranslation";
+import { useAiTranslation } from "../../hooks/useAiTranslation";
 import { ScenePlayer } from "../../../../components/ScenePlayer";
 import { formatClock, parseClock } from "../../../../lib/time";
 import styles from "./CardEditor.module.css";
@@ -45,6 +46,14 @@ export function CardEditor({ card, onDone }: Props) {
   if (translated !== shownTranslated) {
     setShownTranslated(translated);
     if (translated !== undefined) setDraft((d) => ({ ...d, translation: translated }));
+  }
+
+  // ── "AI로 다시 해석": 구글 해석이 엉뚱할 때만 누름 → 결과로 해석 칸을 바꿈 (손으로 다시 고칠 수 있음)
+  const ai = useAiTranslation();
+  function askAi() {
+    const text = draft.original.trim();
+    if (!text || waiting || ai.isPending) return; // 빈 문장 · 구글 번역 기다리는 중 · 이미 묻는 중이면 안 함
+    ai.mutate(text, { onSuccess: (t) => setDraft((d) => ({ ...d, translation: t })) });
   }
 
   // 시간 칸을 직접 고치면: 입력을 멈추고 0.7초 뒤 새 구간 전체를 바로 들려줌 (치는 중엔 안 틂)
@@ -119,6 +128,12 @@ export function CardEditor({ card, onDone }: Props) {
       <textarea className={styles.field} rows={2} value={draft.original} onChange={set("original")} onBlur={() => flush()} aria-label="영어 문장" />
       {/* 해석: 여러 줄 · 넘치면 칸 안에서 세로 스크롤 */}
       <textarea className={`${styles.field} ${styles.fieldKo}`} rows={2} value={waiting ? "" : draft.translation} readOnly={waiting} onChange={set("translation")} placeholder={waiting ? "번역 중…" : "해석"} aria-label="해석" />
+      <div className={styles.aiRow}>
+        {ai.isError && <span className={styles.aiError}>{ai.error.message}</span>}
+        <button type="button" className={styles.aiBtn} onClick={askAi} aria-busy={ai.isPending}>
+          {ai.isPending ? "AI 해석 중…" : "AI로 다시 해석"}
+        </button>
+      </div>
       <input className={`${styles.field} ${styles.fieldDash}`} maxLength={60} value={draft.memo} onChange={set("memo")} placeholder="메모" aria-label="메모" />
 
       <div className={styles.times}>
