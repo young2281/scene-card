@@ -184,7 +184,7 @@
 #sc-sidebar .sc-list {
   position: relative; /* 행 offsetTop 기준 + 자동 스크롤 컨테이너 */
   flex: 1;
-  min-height: 120px;
+  min-height: 48px; /* 카드 다듬기를 끝까지 키워도 자막 한두 줄은 남게 (12/6: 120 → 48) */
   overflow-y: auto;
   padding: 8px;
   display: flex;
@@ -318,124 +318,244 @@
 }
 
 /* ── 카드 다듬기 ── */
+/* ── 카드 다듬기 (12/6 정돈) ──
+   구조: 손잡이 / 머리 / 몸통(.sc-ed-body, 여기만 스크롤) / 저장 줄(.sc-ed-foot, 고정)
+   규칙: 글자 15px(제목 · 시간) · 13px(입력 · 저장) · 12px(버튼 글씨 · 회색 이름표)만
+         입력 칸 모서리 12px · 작은 버튼 28px 알약(.sc-pill) · −/＋ 28px 동그라미(.sc-chip)
+         노랑은 저장 · AI만, 회색 바탕은 "지금"만 */
 #sc-sidebar .sc-editor {
-  flex-shrink: 0;
+  /* 사이드바가 낮으면 카드 다듬기도 같이 줄어듦 → 줄어드는 건 가운데 몸통뿐 (머리 · 저장 줄은 그대로 보임) */
+  flex-shrink: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px 16px;
+  min-height: 170px; /* 손잡이 + 머리 + 저장 줄 + 몸통 조금 */
   border-top: 1px solid #e1e3e8;
   background: #f7f8fa;
   box-shadow: 0 -12px 24px rgba(20, 24, 32, 0.08);
 }
-#sc-sidebar .sc-ed-head {
+/* 높이 손잡이: 맨 위 가장자리 (content/resize.js enableEditorResize) */
+#sc-sidebar .sc-ed-grip {
+  flex-shrink: 0;
+  height: 12px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
 }
+#sc-sidebar .sc-ed-grip::before {
+  content: "";
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: #c3c7ce;
+}
+#sc-sidebar .sc-ed-grip:hover::before,
+#sc-sidebar .sc-ed-grip:focus-visible::before {
+  background: #8a8e97;
+}
+#sc-sidebar .sc-ed-head {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap; /* 사이드바가 좁으면 문장 버튼이 다음 줄로 */
+  align-items: center;
+  gap: 8px;
+  padding: 2px 14px 8px;
+  font-size: 15px;
+}
+/* 안내 · 결과 문구: 저장 줄 맨 위 한 줄 (비었으면 안 보임) */
 #sc-sidebar .sc-note {
-  flex: 1;
+  flex-basis: 100%;
   font-size: 12px;
   color: #8a8e97;
 }
-#sc-sidebar .sc-editor textarea {
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid #dcdfe4;
-  background: #ffffff;
-  color: #1f2125;
-  font-size: 14px;
-  line-height: 1.45;
-  resize: none;
-  outline: none;
+#sc-sidebar .sc-note:empty {
+  display: none;
 }
+/* 몸통: 높이를 안 정했으면 최대 300px까지 → 넘치면 스크롤 */
+#sc-sidebar .sc-ed-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 14px 10px;
+}
+/* 몸통 안 칸들은 줄어들지 않음 (줄면 글 칸이 잘림) → 넘치면 몸통이 스크롤 */
+#sc-sidebar .sc-ed-body > * {
+  flex-shrink: 0;
+}
+/* 아래 14px을 흐리게 → 스크롤바 없이도 "아래에 더 있음"이 보임 */
+#sc-sidebar .sc-ed-body {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+}
+/* 손잡이로 높이를 정했으면 몸통이 남은 칸을 다 씀 */
+#sc-sidebar .sc-editor.sc-ed-sized .sc-ed-body {
+  flex: 1;
+  max-height: none;
+}
+/* 입력 칸 (영어 · 해석 · 메모) 공통 */
+#sc-sidebar .sc-editor textarea,
 #sc-sidebar .sc-ko input {
   width: 100%;
-  height: 38px;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid #dcdfe4;
-  background: #ffffff;
-  color: #1f2125;
-  font-size: 13px;
-  outline: none;
-}
-/* 해석 칸: 여러 줄 → 3줄 정도까지 보이고 넘치면 칸 안에서 세로 스크롤 */
-#sc-sidebar .sc-ko textarea {
-  width: 100%;
-  max-height: 72px;
+  box-sizing: border-box;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid #dcdfe4;
   background: #ffffff;
   color: #1f2125;
   font: inherit;
   font-size: 13px;
   line-height: 1.45;
-  overflow-y: auto;
   resize: none;
   outline: none;
-  box-sizing: border-box;
+}
+#sc-sidebar .sc-ko input {
+  height: 36px;
+  padding: 0 10px;
 }
 #sc-sidebar .sc-editor textarea:focus,
-#sc-sidebar .sc-ko textarea:focus,
 #sc-sidebar .sc-ko input:focus {
   border-color: #c9b71e;
 }
-#sc-sidebar .sc-attach {
+/* 칸 + 버튼 묶음 (12/6 다시 수정)
+   - 흰 상자(.sc-field) 안에 글 칸이 꽉 차고, 버튼은 상자 아래쪽에 떠 있음
+   - 버튼 뒤에만 흰 바탕(.sc-pm · .sc-ai) → 빈 가운데로는 글이 보임
+   - 글 칸 아래 여백(40px) = 버튼 높이 → 끝까지 스크롤하면 마지막 줄이 버튼 위로 올라와 다 보임
+   - 버튼 줄은 오른쪽 16px 안쪽 → 글 칸 스크롤바와 안 부딪힘 */
+#sc-sidebar .sc-field {
+  position: relative;
+  border: 1px solid #dcdfe4;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+#sc-sidebar .sc-field:focus-within {
+  border-color: #c9b71e;
+}
+#sc-sidebar .sc-editor .sc-field textarea {
+  display: block;
+  border: 0;
+  border-radius: 0;
+  font-size: 14px; /* 자막 글씨는 한 단계 크게 (12/6) */
+  overflow-y: auto;
+}
+/* 영어 · 해석 칸 높이 같게 (12/6): 14px 글 2줄 + 여백. 더 길면 칸 안에서 스크롤 */
+#sc-sidebar .sc-field-en textarea,
+#sc-sidebar .sc-field-ko textarea {
+  height: 66px;
+}
+#sc-sidebar .sc-field-ko textarea {
+  padding-right: 64px; /* 오른쪽 아래 "✨ AI" 버튼 자리 → 글이 버튼 밑으로 안 들어감 */
+}
+#sc-sidebar .sc-ai-row {
+  position: absolute;
+  left: 8px;
+  right: 16px;
+  bottom: 6px;
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: -4px; /* 영어 문장 입력칸에 바짝 붙여서, 이 문장에 대한 버튼임이 보이게 */
-  font-size: 12px;
-  color: #8a8e97;
+  pointer-events: none; /* 버튼 사이 빈 곳은 클릭이 글 칸으로 */
 }
-#sc-sidebar .sc-sep {
-  width: 1px;
-  height: 18px;
-  margin: 0 8px;
-  background: #e1e3e8;
+/* 제목 줄 오른쪽의 (−) 윗 문장 (＋) (−) 아래 문장 (＋) */
+#sc-sidebar .sc-attach {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
 }
-#sc-sidebar .sc-chip {
-  width: 32px;
+/* (−) 이름 (＋) 한 묶음: 회색 알약 안에 흰 동그라미 두 개 (12/6) — "지금"과 같은 회색 · 같은 높이 30px
+   문장 붙이기(윗 · 아래 문장)와 시작 · 끝 조절이 전부 이 모양 */
+#sc-sidebar .sc-pm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 30px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #eceef1;
+  font-size: 12px;
+  color: #5f636b;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+/* −/＋ 동그라미 (문장 붙이기 · 시작 · 끝 모두) */
+#sc-sidebar .sc-chip {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
   padding: 0;
-  border-radius: 15px;
+  border-radius: 50%;
+  border: 1px solid #dcdfe4;
+  background: #ffffff;
+  color: #1f2125;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#sc-sidebar .sc-chip:hover {
+  border-color: #b7bcc4;
+}
+#sc-sidebar .sc-chip[aria-disabled="true"] {
+  border-color: transparent;
+  background: transparent; /* 못 누르는 버튼은 회색 바탕에 묻히게 */
+  color: #b7bcc4;
+  cursor: not-allowed;
+}
+/* 작은 버튼 알약 (지금 · AI · 구간 듣기 · 간격) */
+#sc-sidebar .sc-pill {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
   border: 1px solid #dcdfe4;
   background: #ffffff;
   color: #3a3d44;
   font-size: 12px;
-  font-weight: 600;
+  white-space: nowrap; /* 글씨는 항상 가로 한 줄 */
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
-#sc-sidebar .sc-chip[aria-disabled="true"] {
-  border-color: #e6e8ec;
-  color: #b7bcc4;
-  cursor: not-allowed;
+#sc-sidebar .sc-pill svg {
+  flex-shrink: 0;
 }
-
+/* 시작 · 끝: 두 칸 나란히, 각 칸 아래에 (−) 0.5초 (＋) … 지금 */
 #sc-sidebar .sc-times {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
-#sc-sidebar .sc-time-field {
+/* 시작 · 끝 = 흰 상자 하나씩 (12/6): 위에 시간, 연한 선 아래에 (−) 0.5초 (＋) · 지금 */
+#sc-sidebar .sc-time-col {
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding: 0 4px 0 12px;
-  border-radius: 10px;
-  background: #ffffff;
+  flex-direction: column;
   border: 1px solid #dcdfe4;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+#sc-sidebar .sc-time-col:focus-within {
+  border-color: #c9b71e;
+}
+#sc-sidebar .sc-time-col:has(.sc-time-field.bad) {
+  border-color: #e5484d; /* 시간 형식이 틀리면 상자 테두리가 빨강 */
+}
+#sc-sidebar .sc-time-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
   font-size: 12px;
   color: #8a8e97;
-}
-#sc-sidebar .sc-time-field.bad {
-  border-color: #e5484d;
+  box-sizing: border-box;
 }
 #sc-sidebar .sc-time-field input {
   flex: 1;
@@ -445,57 +565,81 @@
   background: transparent;
   color: #1f2125;
   font-size: 15px;
+  font-weight: 500;
   outline: none;
 }
+#sc-sidebar .sc-nudge {
+  display: flex;
+  flex-wrap: wrap; /* 사이드바가 좁으면 "지금"이 다음 줄로 */
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-top: 1px solid #eef0f3;
+}
+#sc-sidebar .sc-step-label {
+  min-width: 30px;
+  text-align: center;
+}
 #sc-sidebar .sc-now {
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 8px;
-  border: 0;
-  background: #eef0f3;
-  color: #3a3d44;
-  font-size: 11px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-#sc-sidebar .sc-dash {
-  color: #8a8e97;
-}
-#sc-sidebar .sc-preview {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 20px;
-  border: 1px solid #dcdfe4;
-  background: #ffffff;
-  color: #1f2125;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-#sc-sidebar .sc-preview.on {
-  border: 1px solid #c9b71e;
-  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
-  color: #000;
+  height: 30px; /* 옆 (−) 0.5초 (＋) 묶음과 같은 높이 */
+  border-color: #eceef1;
+  background: #eceef1;
 }
 #sc-sidebar .sc-bad {
   font-size: 12px;
   color: #e5484d;
 }
+/* 저장 줄: [▶ 구간 듣기] [간격 0.5초] 초기화 … [저장] (스크롤해도 고정) */
 #sc-sidebar .sc-ed-foot {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
+  flex-wrap: wrap; /* 좁으면 저장이 다음 줄로 (글자가 세로로 깨지지 않게) */
   gap: 8px;
-  padding-top: 2px;
+  padding: 12px 14px 14px; /* 12/6: 조금 더 높게 */
+  border-top: 1px solid #efe6a6;
+  background: #fffdf0; /* 연한 노랑 → 저장 줄이 눈에 띄게 (12/6) */
+}
+/* 저장 줄 버튼은 한 단계 크게 (34px · 13px) */
+#sc-sidebar .sc-ed-foot .sc-pill {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+/* 구간 듣기: 연한 노랑으로 강조 · 재생 중이면 진한 노랑 (12/6) */
+#sc-sidebar .sc-preview {
+  border-color: #c9b71e;
+  background: #fff6a8;
+  color: #1f2125;
+  font-weight: 600;
+}
+#sc-sidebar .sc-preview:hover {
+  background: #fff08a;
+}
+#sc-sidebar .sc-preview.on {
+  border-color: #c9b71e;
+  background: #f2ea4e;
+  color: #000;
+}
+#sc-sidebar .sc-step-pill {
+  cursor: default;
+}
+#sc-sidebar .sc-step-pill .sc-step {
+  border: 0;
+  background: transparent;
+  color: #1f2125;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
 }
 #sc-sidebar .sc-grow {
   flex: 1;
 }
 #sc-sidebar .sc-undo {
-  height: 36px;
+  white-space: nowrap;
+  height: 34px;
   padding: 0 4px;
   border: 0;
   background: transparent;
@@ -505,11 +649,13 @@
   cursor: pointer;
 }
 #sc-sidebar .sc-done {
-  height: 40px;
-  padding: 0 24px;
-  border-radius: 20px;
+  margin-left: auto; /* 다음 줄로 내려가도 오른쪽 끝 */
+  white-space: nowrap;
+  height: 38px;
+  padding: 0 26px;
+  border-radius: 999px;
   border: 1px solid #c9b71e;
-  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  background: #f2ea4e;
   color: #000;
   font-size: 14px;
   font-weight: 700;
@@ -549,26 +695,6 @@
   cursor: default;
 }
 
-/* ── 시작 · 끝 조절 버튼 줄 (12/2) ── */
-/* 시작 · 끝 칸 바로 아래. 버튼은 .sc-chip(윗 문장 ＋/−) 모양 그대로, 오른쪽 끝에 간격 고르기 */
-#sc-sidebar .sc-nudge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: -2px;
-  font-size: 12px;
-  color: #8a8e97;
-}
-#sc-sidebar .sc-nudge .sc-step {
-  height: 30px;
-  padding: 0 6px;
-  border-radius: 15px;
-  border: 1px solid #dcdfe4;
-  background: #ffffff;
-  color: #3a3d44;
-  font-size: 12px;
-  font-weight: 600;
-}
 
 /* ── 새 덱 만들기 입력 줄 (12/2) ── */
 /* "저장할 덱" 바로 아래. 평소엔 hidden, 목록에서 "＋ 새 덱 만들기…"를 고르면 보임 */
@@ -638,4 +764,54 @@
   color: #6b5200;
   font-size: 12px;
   line-height: 1.5;
+}
+
+/* "AI로 다시 해석": 해석 칸 오른쪽 아래 (12/6) */
+#sc-sidebar .sc-ai-row {
+  justify-content: flex-end;
+}
+#sc-sidebar .sc-ai {
+  pointer-events: auto;
+  box-shadow: 0 0 0 3px #ffffff; /* 버튼 둘레만 흰색으로 덮음 */
+  border-color: #c9b71e;
+  background: #fefceb;
+  font-weight: 500;
+}
+#sc-sidebar .sc-ai:hover {
+  background: #fff3a3;
+}
+#sc-sidebar .sc-ai[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* 스크롤바 (12/6): 얇은 알약 · 회색 · 위아래 끝을 띄워 짧게 (크롬 전용 ::-webkit-scrollbar)
+   ⚠️ 유튜브가 페이지에 scrollbar-color를 걸어 둬서 그게 상속되면 크롬은 ::-webkit-scrollbar를 무시함
+      → 사이드바 안에서는 표준 속성을 auto로 되돌려야 아래 모양이 먹음 */
+#sc-sidebar,
+#sc-sidebar * {
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+#sc-sidebar ::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+#sc-sidebar ::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 12px 0; /* 위아래를 비워서 막대가 짧아 보이게 */
+}
+/* 카드 다듬기 몸통(큰 스크롤)은 스크롤바를 안 그림
+   막대 길이 = 길 길이 × (보이는 높이 ÷ 전체 높이)라서, 조금만 넘쳐도 막대가 몸통 높이만큼 길어짐
+   → 막대 대신 아래쪽을 살짝 흐리게 해서 "아래에 더 있음"만 알려 줌. 휠 · 트랙패드 스크롤은 그대로 됨 */
+#sc-sidebar .sc-ed-body::-webkit-scrollbar {
+  width: 0;
+}
+#sc-sidebar ::-webkit-scrollbar-thumb {
+  border-radius: 999px; /* 알약 모양 */
+  background: #c3c7ce; /* 회색 (12/6: 노랑 → 회색) */
+  min-height: 24px;
+}
+#sc-sidebar ::-webkit-scrollbar-thumb:hover {
+  background: #8a8e97;
 }

@@ -2,6 +2,8 @@
 // buildEditor(ctx) → { el, update, startDraft }
 // 쓰는 state: editing · saving · follow · previewEnd · savedCards
 // 저장: ＋ → 초안 다듬기 → '저장' → MSG.ADD_CARD (그전엔 서버에 안 감)
+// 화면 (12/6 정돈): [높이 손잡이] / 머리(제목) / 몸통(스크롤: 문장 · 해석 · 시작 · 끝 · 메모) / 저장 줄(고정)
+//   버튼 규칙: −·＋는 전부 28px 동그라미(.sc-chip) · 작은 버튼은 28px 알약(.sc-pill) · 글자 15/13/12px만
 
 function buildEditor(ctx) {
   const { state, segs, video, videoId, translator } = ctx;
@@ -11,6 +13,10 @@ function buildEditor(ctx) {
   const enBox = h("textarea", { rows: "2", "aria-label": "영어 문장" });
   const koBox = h("textarea", { rows: "2", "aria-label": "해석", placeholder: "해석 (자동 번역 후 고칠 수 있어요)" }); // 길면 칸 안에서 세로 스크롤
   const memoBox = h("input", { type: "text", "aria-label": "메모", placeholder: "메모" });
+  // "AI로 다시 해석" (12/6): 구글 해석이 엉뚱할 때만 누름 → 해석 칸을 AI 결과로 바꿈 (다시 손으로 고칠 수 있음)
+  // 해석 칸 오른쪽 아래 작은 "✨ AI" (12/6: 칸 높이를 영어 칸과 맞추려고 글자 줄임). 실패 이유는 저장 줄 위 안내 문구(savedNote)로
+  const AI_LABEL = "✨ AI";
+  const aiBtn = h("button", { type: "button", class: "sc-pill sc-ai", title: "AI로 다시 해석 (구글 해석이 어색할 때)", "aria-label": "AI로 다시 해석", onclick: () => askAi() }, AI_LABEL);
   const startBox = h("input", { type: "text", inputmode: "decimal", "aria-label": "시작 시간" });
   const endBox = h("input", { type: "text", inputmode: "decimal", "aria-label": "끝 시간" });
   const badTime = h("span", { class: "sc-bad" }, "0:56.5처럼 입력해 주세요 · 끝이 시작보다 뒤여야 해요");
@@ -32,10 +38,11 @@ function buildEditor(ctx) {
       if (which === "s" && v < d.e) setTimes(v, d.e);
       if (which === "e" && v > d.s) setTimes(d.s, v);
     } });
+    b.classList.add("sc-pill");
     b.innerHTML = ICON.CLOCK + "지금";
     return b;
   };
-  const previewBtn = h("button", { type: "button", class: "sc-preview", onclick: () => togglePreview() });
+  const previewBtn = h("button", { type: "button", class: "sc-pill sc-preview", onclick: () => togglePreview() }); // 저장 줄의 "▶ 구간 듣기"
 
   // ── 시작 · 끝 [−][+]: 간격만큼 움직이고 바로 2초 들려줌 (간격은 기억)
   const STEP_KEY = "sc-nudge-step";
@@ -51,54 +58,72 @@ function buildEditor(ctx) {
     { class: "sc-step", "aria-label": "조절 간격", title: "버튼 한 번에 움직이는 시간" },
     STEPS.map((v) => h("option", { value: String(v), selected: v === step }, `${v}초`))
   );
+  // −·＋ 사이에 보이는 "0.5초" (간격을 바꾸면 같이 바뀜)
+  const stepLabels = [h("span", { class: "sc-step-label" }), h("span", { class: "sc-step-label" })];
+  const showStep = () => stepLabels.forEach((el) => { el.textContent = `${step}초`; });
+  showStep();
   stepSelect.addEventListener("change", () => {
     step = parseFloat(stepSelect.value);
+    showStep();
     try { localStorage.setItem(STEP_KEY, String(step)); } catch { /* 무시 */ }
   });
   const nudgeBtn = (label, aria, which, dir) =>
     h("button", { type: "button", class: "sc-chip", "aria-label": aria, title: aria, onclick: () => nudge(which, dir) }, label);
-  const saveBtn = h("button", { type: "button", class: "sc-done", onclick: () => commit() }, "저장");
+  const saveBtn = h("button", { type: "button", class: "sc-done", title: "‘저장’을 눌러야 카드가 만들어져요", onclick: () => commit() }, "저장");
 
-  // ── 화면 조립
-  const el = h(
+  // ── 화면 조립 (12/6 정돈)
+  // (−) 이름 (＋) 한 묶음: 빼기 · 이름 · 더하기 순서로 두어 헷갈리지 않게
+  const pm = (minus, label, plus) => h("span", { class: "sc-pm" }, minus, label, plus);
+  // 시작 · 끝 한 칸: 위에 시간 입력, 아래에 (−) 0.5초 (＋) … 🕒 지금
+  const timeCol = (name, box, which, minus, plus, stepLabel) =>
+    h(
+      "div",
+      { class: "sc-time-col" },
+      h("label", { class: "sc-time-field" }, h("span", {}, name), box),
+      h("div", { class: "sc-nudge" }, pm(minus, stepLabel, plus), nowBtn(which))
+    );
+
+  const body = h(
     "div",
-    { class: "sc-editor", role: "group", "aria-label": "카드 다듬기" },
-    h("div", { class: "sc-ed-head" }, h("strong", {}, "카드 다듬기"), savedNote, h("button", { type: "button", class: "sc-close", "aria-label": "닫기 (저장 안 함)", onclick: () => cancelDraft() }, "×")),
-    enBox,
-    h("div", { class: "sc-attach" }, h("span", {}, "윗 문장"), prevBtn, firstBtn, h("i", { class: "sc-sep" }), h("span", {}, "아래 문장"), nextBtn, lastBtn),
-    h("div", { class: "sc-ko" }, koBox),
-    h("div", { class: "sc-ko" }, memoBox),
+    { class: "sc-ed-body" }, // 이 부분만 스크롤 (머리 · 저장 줄은 고정)
+    // 영어 문장 (문장 붙이기 · 빼기 버튼은 제목 줄로 옮김, 12/6)
+    h("div", { class: "sc-field sc-field-en" }, enBox),
+    // 해석 + 칸 오른쪽 아래 모서리에 AI 버튼
+    h("div", { class: "sc-field sc-field-ko" }, koBox, h("div", { class: "sc-ai-row" }, aiBtn)),
     h(
       "div",
       { class: "sc-times" },
-      h("label", { class: "sc-time-field" }, h("span", {}, "시작"), startBox, nowBtn("s")),
-      h("span", { class: "sc-dash" }, "–"),
-      h("label", { class: "sc-time-field" }, h("span", {}, "끝"), endBox, nowBtn("e")),
-      previewBtn
+      timeCol("시작", startBox, "s", nudgeBtn("−", "시작을 앞으로 (더 일찍)", "s", -1), nudgeBtn("＋", "시작을 뒤로 (더 늦게)", "s", 1), stepLabels[0]),
+      timeCol("끝", endBox, "e", nudgeBtn("−", "끝을 앞으로 (더 일찍)", "e", -1), nudgeBtn("＋", "끝을 뒤로 (더 늦게)", "e", 1), stepLabels[1])
     ),
     badTime,
+    h("div", { class: "sc-ko" }, memoBox) // 메모는 자주 안 써서 맨 아래
+  );
+
+  const el = h(
+    "div",
+    { class: "sc-editor", role: "group", "aria-label": "카드 다듬기" },
+    // 제목 줄: 카드 다듬기 … (−) 윗 문장 (＋) (−) 아래 문장 (＋) ✕   (좁으면 버튼이 다음 줄로)
     h(
       "div",
-      { class: "sc-nudge" },
-      h("span", {}, "시작"),
-      nudgeBtn("−", "시작을 앞으로 (더 일찍)", "s", -1),
-      nudgeBtn("＋", "시작을 뒤로 (더 늦게)", "s", 1),
-      h("i", { class: "sc-sep" }),
-      h("span", {}, "끝"),
-      nudgeBtn("−", "끝을 앞으로 (더 일찍)", "e", -1),
-      nudgeBtn("＋", "끝을 뒤로 (더 늦게)", "e", 1),
-      h("span", { class: "sc-grow" }),
-      h("span", {}, "간격"),
-      stepSelect
+      { class: "sc-ed-head" },
+      h("strong", {}, "카드 다듬기"),
+      h("div", { class: "sc-attach" }, pm(firstBtn, h("span", {}, "윗 문장"), prevBtn), pm(lastBtn, h("span", {}, "아래 문장"), nextBtn)),
+      h("button", { type: "button", class: "sc-close", "aria-label": "닫기 (저장 안 함)", onclick: () => cancelDraft() }, "×")
     ),
+    body,
     h(
       "div",
-      { class: "sc-ed-foot" },
+      { class: "sc-ed-foot" }, // 저장 줄: 스크롤해도 항상 보임
+      savedNote, // 안내 · 결과 문구 (있을 때만 버튼들 위 한 줄로 보임)
+      previewBtn,
+      h("label", { class: "sc-pill sc-step-pill" }, h("span", {}, "간격"), stepSelect),
       h("button", { type: "button", class: "sc-undo", title: "고친 내용을 처음 상태로 되돌려요", onclick: () => resetDraft() }, "초기화"),
       h("span", { class: "sc-grow" }),
       saveBtn
     )
   );
+  enableEditorResize(el); // 맨 위 손잡이로 높이 조절 (content/resize.js)
 
   // ── 초안 다루기 (＋ / ✓ → 초안만 열림)
   function startDraft(i) {
@@ -116,7 +141,7 @@ function buildEditor(ctx) {
     startBox.parentElement.classList.remove("bad");
     endBox.parentElement.classList.remove("bad");
     badTime.hidden = true;
-    savedNote.textContent = "‘저장’을 눌러야 카드가 만들어져요";
+    savedNote.textContent = ""; // "‘저장’을 눌러야 카드가 만들어져요"는 저장 버튼 title로 (줄 아끼려고)
     ctx.syncUi();
     fillDraftTranslation();
   }
@@ -157,6 +182,32 @@ function buildEditor(ctx) {
       })
       .finally(() => {
         if (state.editing === card && card.en === text && retranslateTimer === undefined) setWaiting(false); // 더 새 요청 · 예약이 없을 때만 풂
+      });
+  }
+
+  // ── AI로 다시 해석: 지금 영어 문장으로 한 번 물어봄. 구글 번역을 기다리는 중 · 이미 묻는 중이면 안 함
+  function askAi() {
+    const card = state.editing;
+    const text = card?.en.trim();
+    if (!card || !text || card.waiting || card.aiBusy) return;
+    card.aiBusy = true;
+    aiBtn.textContent = "해석 중…";
+    aiBtn.setAttribute("aria-busy", "true");
+    translator
+      .translateAi(text)
+      .then((ko) => {
+        if (state.editing !== card || card.en.trim() !== text) return; // 그사이 문장이 바뀌었으면 무시
+        card.ko = ko;
+        koBox.value = ko;
+        card.koAuto = false; // 영어를 다시 고치기 전까진 구글 번역이 덮어쓰지 않게
+      })
+      .catch((err) => {
+        if (state.editing === card) savedNote.textContent = `AI 해석 실패: ${err.message}`;
+      })
+      .finally(() => {
+        card.aiBusy = false;
+        aiBtn.textContent = AI_LABEL;
+        aiBtn.removeAttribute("aria-busy");
       });
   }
 
@@ -396,7 +447,7 @@ function buildEditor(ctx) {
     set(lastBtn, d.ids.length > 1);
     const playing = state.previewEnd !== null;
     previewBtn.classList.toggle("on", playing);
-    previewBtn.innerHTML = playing ? ICON.STOP : ICON.PLAY;
+    previewBtn.innerHTML = playing ? `${ICON.STOP}멈추기` : `${ICON.PLAY}구간 듣기`; // 아이콘 + 글자 (가로)
     previewBtn.title = playing ? "구간 재생 멈추기" : "이 구간만 듣기 · 끝나면 멈춰요";
     previewBtn.setAttribute("aria-label", previewBtn.title);
   }
