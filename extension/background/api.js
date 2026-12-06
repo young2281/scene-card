@@ -8,7 +8,7 @@ import { getAuth, refresh } from "./auth.js";
 export const ROUTES = {
   [MSG.LIST_DECKS]: () => ({ path: "/api/decks", method: "GET" }),
   [MSG.TRANSLATE]: (msg) => ({ path: "/api/translate", method: "POST", body: msg.payload }), // payload = { text }
-  [MSG.CREATE_DECK]: (msg) => ({ path: "/api/decks", method: "POST", body: msg.payload }), // payload = { title }
+  [MSG.CREATE_DECK]: (msg) => ({ path: "/api/decks", method: "POST", body: msg.payload }), // payload = { title, category? }
   [MSG.ADD_CARD]: (msg) => ({ path: "/api/cards", method: "POST", body: msg.payload }),
   [MSG.UPDATE_CARD]: (msg) => ({ path: `/api/cards/${msg.id}`, method: "PATCH", body: msg.payload }),
   [MSG.DELETE_CARD]: (msg) => ({ path: `/api/cards/${msg.id}`, method: "DELETE" }),

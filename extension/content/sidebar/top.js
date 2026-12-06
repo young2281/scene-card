@@ -43,12 +43,34 @@ function buildTop(ctx) {
   );
   newDeckRow.hidden = true;
 
+  // 새 덱 주제 (선택): 서버 decks.service.ts CATEGORIES와 같은 값. 확장은 웹 코드를 못 가져와서 여기 둠
+  const CATEGORIES = [
+    ["daily", "일상·여행"],
+    ["movie", "영화·드라마"],
+    ["business", "회의·비즈니스"],
+    ["news", "뉴스·교양"],
+    ["talk", "인터뷰·팟캐스트"],
+  ];
+  let newDeckCategory = ""; // 고른 주제 (안 고르면 "")
+  const topicChips = CATEGORIES.map(([value, label]) =>
+    h("button", { type: "button", class: "sc-topic", "aria-pressed": "false", onclick: () => pickTopic(value) }, label)
+  );
+  const topicRow = h("div", { class: "sc-topics", role: "group", "aria-label": "새 덱 주제" }, h("span", {}, "주제 (선택)"), ...topicChips);
+  topicRow.hidden = true;
+  // 같은 칩을 한 번 더 누르면 해제
+  function pickTopic(value) {
+    newDeckCategory = newDeckCategory === value ? "" : value;
+    topicChips.forEach((b, i) => b.setAttribute("aria-pressed", String(CATEGORIES[i][0] === newDeckCategory)));
+  }
+
   function rememberDeck(value) {
     try { localStorage.setItem(DECK_KEY, value); } catch { /* 저장 못 해도 무시 */ }
   }
   function closeNewDeck() {
     newDeckRow.hidden = true;
+    topicRow.hidden = true;
     newDeckInput.value = "";
+    pickTopic(""); // 주제도 초기화
     deckSelect.value = lastDeckValue; // 원래 덱으로
   }
   async function createDeck() {
@@ -56,7 +78,7 @@ function buildTop(ctx) {
     if (!title) return newDeckInput.focus();
     newDeckBtn.disabled = true;
     newDeckBtn.textContent = "만드는 중…";
-    const res = await send({ type: MSG.CREATE_DECK, payload: { title } });
+    const res = await send({ type: MSG.CREATE_DECK, payload: { title, category: newDeckCategory || undefined } }); // 주제는 고른 경우만
     newDeckBtn.disabled = false;
     newDeckBtn.textContent = "만들기";
     if (!res.ok) {
@@ -80,11 +102,13 @@ function buildTop(ctx) {
   deckSelect.addEventListener("change", () => {
     if (deckSelect.value === NEW_DECK) {
       newDeckRow.hidden = false;
+      topicRow.hidden = false;
       newDeckInput.focus();
       return;
     }
     lastDeckValue = deckSelect.value;
     newDeckRow.hidden = true;
+    topicRow.hidden = true;
     rememberDeck(deckSelect.value);
   });
 
@@ -115,6 +139,7 @@ function buildTop(ctx) {
     h("div", { class: "sc-title-row" }, h("h2", {}, "스크립트"), h("span", { class: "sc-sub" }, isKorean ? "한국어 자막" : "English"), close),
     h("label", { class: "sc-deck" }, h("span", {}, "저장할 덱"), deckSelect),
     newDeckRow,
+    topicRow,
     hint,
     langWarn
   );

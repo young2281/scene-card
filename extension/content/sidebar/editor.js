@@ -9,8 +9,8 @@ function buildEditor(ctx) {
   // ── 입력 칸
   const savedNote = h("span", { class: "sc-note" });
   const enBox = h("textarea", { rows: "2", "aria-label": "영어 문장" });
-  const koBox = h("input", { type: "text", "aria-label": "해석", placeholder: "해석 (자동 번역 후 고칠 수 있어요)" });
-  const memoBox = h("input", { type: "text", "aria-label": "메모", placeholder: "메모 (예: come off : ~한 느낌을 주다)" });
+  const koBox = h("textarea", { rows: "2", "aria-label": "해석", placeholder: "해석 (자동 번역 후 고칠 수 있어요)" }); // 길면 칸 안에서 세로 스크롤
+  const memoBox = h("input", { type: "text", "aria-label": "메모", placeholder: "메모" });
   const startBox = h("input", { type: "text", inputmode: "decimal", "aria-label": "시작 시간" });
   const endBox = h("input", { type: "text", inputmode: "decimal", "aria-label": "끝 시간" });
   const badTime = h("span", { class: "sc-bad" }, "0:56.5처럼 입력해 주세요 · 끝이 시작보다 뒤여야 해요");
@@ -103,6 +103,7 @@ function buildEditor(ctx) {
   // ── 초안 다루기 (＋ / ✓ → 초안만 열림)
   function startDraft(i) {
     stopPreview();
+    cancelRetranslate();
     const seg = segs[i];
     // koAuto: 해석 칸이 자동 번역 상태인지 (직접 고치면 false)
     state.editing = { origin: i, ids: [i], en: seg.text, ko: "", koAuto: true, memo: "", s: seg.start, e: seg.end };
@@ -129,6 +130,7 @@ function buildEditor(ctx) {
 
   function cancelDraft() {
     stopPreview();
+    cancelRetranslate();
     state.editing = null;
     state.follow = true;
     ctx.syncUi();
@@ -141,22 +143,55 @@ function buildEditor(ctx) {
     if (!card || !card.koAuto) return;
     const text = card.en;
     koBox.placeholder = "번역 중…";
+    setWaiting(true); // 번역이 올 때까지 저장 막음 (옛 해석으로 저장되지 않게)
     translator
       .translate(text)
       .then((ko) => {
         if (state.editing !== card || !card.koAuto || card.en !== text) return; // 그사이 바뀌었으면 무시
         card.ko = ko;
         koBox.value = ko;
+        card.lastTranslated = text.trim(); // 지금 해석이 어떤 문장에서 나왔는지
       })
       .catch((err) => {
         if (state.editing === card) koBox.placeholder = `번역 실패: ${err.message} · 직접 적어 주세요`;
+      })
+      .finally(() => {
+        if (state.editing === card && card.en === text && retranslateTimer === undefined) setWaiting(false); // 더 새 요청 · 예약이 없을 때만 풂
       });
+  }
+
+  // ── 영어를 고치면 다시 번역 (입력을 멈추고 1초 뒤 · 칸을 떠나면 바로)
+  const RETRANSLATE_MS = 1000;
+  let retranslateTimer; // 예약된 번역 (없으면 undefined)
+
+  // 예약이 있으면 지금 바로 번역
+  function translateNow() {
+    if (retranslateTimer === undefined) return;
+    clearTimeout(retranslateTimer);
+    retranslateTimer = undefined;
+    if (!state.editing) return;
+    state.editing.koAuto = true; // 영어가 바뀌었으니 해석은 새 번역으로 (직접 고친 해석도 덮어씀)
+    fillDraftTranslation();
+  }
+
+  function cancelRetranslate() {
+    clearTimeout(retranslateTimer);
+    retranslateTimer = undefined;
+  }
+
+  // 번역을 기다리는 중이면 저장 버튼을 막고 문구를 바꿈
+  function setWaiting(on) {
+    if (!state.editing) return;
+    state.editing.waiting = on;
+    if (state.saving) return; // 저장 중 문구는 commit이 관리
+    saveBtn.disabled = on;
+    saveBtn.textContent = on ? "번역 기다리는 중…" : "저장";
   }
 
   // ── 저장: 여기서 처음 서버로 (카드 + 덱 넣기는 서버가 한 트랜잭션)
   async function commit() {
     const card = state.editing;
-    if (!card || state.saving) return;
+    if (!card || state.saving || card.waiting) return; // 번역 기다리는 중엔 저장 안 함
     const s = parseT(startBox.value);
     const e = parseT(endBox.value);
     if (s === null || e === null || e <= s || !card.en.trim()) {
@@ -243,7 +278,9 @@ function buildEditor(ctx) {
 
   function afterShapeChange(card) {
     enBox.value = card.en;
-    fillDraftTranslation(); // 해석도 다시
+    cancelRetranslate();
+    card.koAuto = true; // 문장이 바뀌었으니 해석도 새로 (직접 고친 해석도 덮어씀)
+    fillDraftTranslation();
     startBox.value = fmt(card.s);
     endBox.value = fmt(card.e);
     badTime.hidden = true;
@@ -316,7 +353,25 @@ function buildEditor(ctx) {
   }
 
   // 입력 → 초안에 반영
-  enBox.addEventListener("input", () => { if (state.editing) state.editing.en = enBox.value; });
+  // 영어 칸: 칠 때마다 예약을 다시 잡고, 1초 동안 안 치면 번역 (한 글자마다 요청하지 않게)
+  // 칸을 떠나면(blur) 1초를 안 기다리고 바로 번역. 기다리는 동안 해석 칸은 "번역 중…", 저장은 막힘
+  enBox.addEventListener("input", () => {
+    const card = state.editing;
+    if (!card) return;
+    card.en = enBox.value;
+    cancelRetranslate();
+    const en = card.en.trim();
+    if (!en || en === card.lastTranslated) {
+      koBox.value = card.ko; // 원래 문장으로 돌아옴 → 요청 없이 해석도 되돌림
+      setWaiting(false);
+      return;
+    }
+    koBox.value = "";
+    koBox.placeholder = "번역 중…";
+    setWaiting(true);
+    retranslateTimer = setTimeout(translateNow, RETRANSLATE_MS);
+  });
+  enBox.addEventListener("blur", translateNow);
   koBox.addEventListener("input", () => {
     if (!state.editing) return;
     state.editing.ko = koBox.value;
