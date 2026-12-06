@@ -4,7 +4,7 @@
 // 평가는 누를 때마다 한 장씩 서버에 저장됨 → 중간에 그만둬도 누른 카드는 남음
 // 여러 기능을 엮음: review(큐 · 평가) · cards(덱 카드 · 수정) · profile(별 · 통계)
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loading } from "../../components/Loading";
 import { Modal } from "../../components/Modal";
@@ -21,6 +21,10 @@ import { useReviewQueue } from "../../features/review/hooks/useReviewQueue";
 import { reviewKeys } from "../../features/review/queryKeys";
 import type { Rating, ReviewCard } from "../../features/review/types";
 import styles from "./ReviewPage.module.css";
+
+// 학습하기 링크가 넘기는 "끝나면 돌아갈 곳" (12/6). 없으면 각 화면의 기본값
+//   returnTo: 돌아갈 주소 (예: /my/decks/3) · returnState: 그 화면에 다시 넘길 state (그 화면의 뒤로 가기 정보 유지용)
+export type StudyReturn = { returnTo?: string; returnState?: unknown };
 
 // 복습 화면 한 장. 덱 카드는 nextDays(버튼 아래 "N일 뒤")가 없어서 선택
 export type Item = Omit<ReviewCard, "nextDays"> & { nextDays?: ReviewCard["nextDays"] };
@@ -48,16 +52,18 @@ function DeckReview({ deckId }: { deckId: number }) {
   const deckCards = useDeckCards(deckId);
   const queue = useReviewQueue(); // 오늘 복습 큐 → 덱 카드 중 큐에 든 카드에 "오늘 복습" 표시
   const todayIds = new Set((queue.data ?? []).map((c) => c.id));
-  const backTo = `/decks/${deckId}`;
+  const ret = (useLocation().state as StudyReturn | null) ?? {};
+  const backTo = ret.returnTo ?? `/decks/${deckId}`; // 시작한 화면(내 덱 상세 · 공유 덱)으로, 없으면 저장소 덱 화면
+  const backState = ret.returnState;
   if (deckCards.isPending) return <Loading label="덱 카드를 불러오는 중…" />;
-  if (deckCards.isError) return <Empty title="카드를 불러오지 못했어요" sub={deckCards.error.message} backTo={backTo} backLabel="덱으로 돌아가기" />;
+  if (deckCards.isError) return <Empty title="카드를 불러오지 못했어요" sub={deckCards.error.message} backTo={backTo} backState={backState} backLabel="덱으로 돌아가기" />;
   const items: Item[] = deckCards.data;
-  if (!items.length) return <Empty title="이 덱에는 아직 카드가 없어요" sub="저장소에서 카드를 넣으면 여기서 학습할 수 있어요." backTo={backTo} backLabel="덱으로 돌아가기" />;
-  return <Session items={items} deckMode backTo={backTo} todayIds={todayIds} />;
+  if (!items.length) return <Empty title="이 덱에는 아직 카드가 없어요" sub="저장소에서 카드를 넣으면 여기서 학습할 수 있어요." backTo={backTo} backState={backState} backLabel="덱으로 돌아가기" />;
+  return <Session items={items} deckMode backTo={backTo} backState={backState} todayIds={todayIds} />;
 }
 
 // 카드가 없거나 못 불러왔을 때
-function Empty({ title, sub, backTo, backLabel }: { title: string; sub: string; backTo: string; backLabel: string }) {
+function Empty({ title, sub, backTo, backState, backLabel }: { title: string; sub: string; backTo: string; backState?: unknown; backLabel: string }) {
   const navigate = useNavigate();
   return (
     <div className={styles.page}>
@@ -66,7 +72,7 @@ function Empty({ title, sub, backTo, backLabel }: { title: string; sub: string; 
           <h1 className={styles.rewardTitle}>{title}</h1>
           <p className={styles.rewardSub}>{sub}</p>
           <div className={styles.rewardActions}>
-            <button type="button" className={styles.primary} onClick={() => navigate(backTo)}>
+            <button type="button" className={styles.primary} onClick={() => navigate(backTo, { state: backState })}>
               {backLabel}
             </button>
           </div>
@@ -77,10 +83,10 @@ function Empty({ title, sub, backTo, backLabel }: { title: string; sub: string; 
 }
 
 // preview: 공유 덱 미리 학습 (남의 카드라 평가를 저장 안 함 · 로그인 없이도 됨)
-export type SessionProps = { items: Item[]; deckMode: boolean; backTo: string; preview?: boolean; backLabel?: string; todayIds?: Set<number> }; // todayIds: 오늘 복습 큐에 든 카드 (덱 학습에서 표시)
+export type SessionProps = { items: Item[]; deckMode: boolean; backTo: string; backState?: unknown; preview?: boolean; backLabel?: string; todayIds?: Set<number> }; // todayIds: 오늘 복습 큐에 든 카드 (덱 학습에서 표시)
 
 // 한 번의 복습. 시작할 때 받은 카드 목록을 그대로 씀 (도중에 큐가 다시 받아져도 순서가 안 흔들리게)
-export function Session({ items: initial, deckMode, backTo, preview = false, backLabel, todayIds }: SessionProps) {
+export function Session({ items: initial, deckMode, backTo, backState, preview = false, backLabel, todayIds }: SessionProps) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const grade = useGradeCard();
@@ -164,7 +170,7 @@ export function Session({ items: initial, deckMode, backTo, preview = false, bac
               <Stars plus={tally[3]} />
             )}
             <div className={styles.rewardActions}>
-              <button type="button" className={styles.primary} onClick={() => navigate(backTo)}>
+              <button type="button" className={styles.primary} onClick={() => navigate(backTo, { state: backState })}>
                 {backLabel ?? (deckMode ? "덱으로 돌아가기" : "복습 현황으로")}
               </button>
             </div>
@@ -187,7 +193,7 @@ export function Session({ items: initial, deckMode, backTo, preview = false, bac
       <div className={styles.container}>
         {/* 한 줄: 그만하기 · 진행도 · 카드 옵션 */}
         <div className={styles.topbar}>
-          <button type="button" className={styles.close} onClick={() => navigate(backTo)} aria-label="그만하고 돌아가기" title="그만하기 · 평가한 카드는 저장돼 있어요">
+          <button type="button" className={styles.close} onClick={() => navigate(backTo, { state: backState })} aria-label="그만하고 돌아가기" title="그만하기 · 평가한 카드는 저장돼 있어요">
             ✕
           </button>
           <div className={styles.track}>

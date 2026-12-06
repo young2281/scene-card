@@ -849,7 +849,7 @@ export function LibraryPage() {
       {pickTopic && current && (
         <Modal title="어떤 주제의 덱인가요?" onClose={() => setPickTopic(false)}>
           <div className={styles.form}>
-            <p className={styles.warn}>공유 덱은 주제를 골라야 공개할 수 있어요 · 둘러보기에서 이 주제로 찾을 수 있어요</p>
+            <p className={styles.warn}>공유 덱은 주제를 골라야 공개할 수 있어요 · 홈 · 검색에서 이 주제로 찾을 수 있어요</p>
             <div className={styles.topics} role="group" aria-label="주제">
               {CATEGORIES.map((c) => (
                 <button key={c.value} type="button" className={styles.chip} onClick={() => publishWith(c.value)}>

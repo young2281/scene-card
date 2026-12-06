@@ -17,7 +17,7 @@ export interface PublicOwner { name: string; avatar: string } // 만든 사람 (
 export interface PublicCard { id: number; videoId: string; original: string; translation: string; startSeconds: number; endSeconds: number } // 공유 덱 카드 (메모 · 복습 상태 없음)
 
 export interface MyDeckItem { deck: Deck; coverVideoId: string | null; cardIds: number[] } // GET /api/decks 한 줄
-export interface PublicDeckItem { deck: Deck; owner: PublicOwner | null; saves: number; sampleSentence: string; coverVideoId: string | null } // GET /api/decks/public 한 줄
+export interface PublicDeckItem { deck: Deck; owner: PublicOwner | null; saves: number; weeklySaves: number; sampleSentence: string; coverVideoId: string | null } // GET /api/decks/public 한 줄 (saves = 전체 저장 수, weeklySaves = 최근 7일, 12/6)
 export interface PublicDeckDetail { deck: Deck; owner: PublicOwner | null; saves: number; cards: PublicCard[] } // GET /api/decks/public/:id
 
 export type DeckInput = { title: string; description?: string; isPublic?: boolean; category?: string };

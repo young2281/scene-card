@@ -20,6 +20,8 @@ import { ResetPasswordPage } from "../pages/ResetPasswordPage/ResetPasswordPage"
 import { SharedStudyPage } from "../pages/SharedStudyPage/SharedStudyPage";
 import { NotFoundPage } from "../pages/NotFoundPage/NotFoundPage";
 import { AuthCallbackPage } from "../pages/AuthCallbackPage/AuthCallbackPage";
+import { MyDeckPage } from "../pages/MyDeckPage/MyDeckPage";
+import { LibraryGuest } from "../pages/LibraryPage/LibraryGuest";
 
 export const router = createBrowserRouter([
   // 로그인 · 가입은 Nav 없이 폼만 보여 줌 (AppLayout 밖)
@@ -43,10 +45,14 @@ export const router = createBrowserRouter([
       { path: "/browse", element: <BrowsePage /> }, // 공유 덱 목록 (로그인 X)
       { path: "/browse/:deckId", element: <SharedDeckPage /> },
       {
+        element: <RequireAuth guest={<LibraryGuest />} />, // 내 저장소: 로그아웃이면 로그인 화면 대신 빈 저장소 + 로그인 버튼 (12/6)
+        children: [{ path: "/library", element: <LibraryPage /> }],
+      },
+      {
         element: <RequireAuth />, // 여기부터 로그인 필요 + 처음 설정 전이면 /welcome으로
         children: [
-          { path: "/library", element: <LibraryPage /> },
           { path: "/decks/:deckId", element: <DeckPage /> },
+          { path: "/my/decks/:deckId", element: <MyDeckPage /> }, // 내 덱 상세 (공유 덱과 같은 화면, 12/6)
           { path: "/profile", element: <ProfilePage /> },
           {
             element: <RequireAdmin />, // 여기부터 관리자만

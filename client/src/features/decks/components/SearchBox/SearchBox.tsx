@@ -1,6 +1,6 @@
 // features/decks/components/SearchBox/SearchBox.tsx — 공유 덱 검색창. Nav 가운데에 들어감
 // 누르면 아래에 상자가 열림: 입력 없음 → 최근 검색, 입력 있음 → 맞는 공유 덱 미리 보기
-// Enter 또는 "찾기" → /browse?q=검색어 (둘러보기 화면), 덱을 누르면 → /browse/:deckId
+// Enter 또는 "찾기" → /browse?q=검색어 (검색 결과 화면, 빈 검색어는 무시), 덱을 누르면 → /browse/:deckId
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { usePublicDecks } from "../../hooks/useDecks";
@@ -47,11 +47,12 @@ export function SearchBox({ initial = "", active = false }: Props) {
 
   const runSearch = (term: string) => {
     const t = term.trim();
+    if (!t) return; // 빈 검색어는 무시 (12/6: 둘러보기 화면이 없어져서 갈 곳 없음)
     setText(t);
     close();
     inputRef.current?.blur();
-    if (t) addSearch(t);
-    navigate(t ? `/browse?q=${encodeURIComponent(t)}` : "/browse");
+    addSearch(t);
+    navigate(`/browse?q=${encodeURIComponent(t)}`);
   };
 
   const openDeck = (id: number) => {

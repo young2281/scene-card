@@ -1,0 +1,103 @@
+/* CopyCardModal — 12/6: SharedDeckPage.module.css에서 옮김 */
+/* 덱 고르기 모달 */
+.pickList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pickQuote {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.pickRow {
+  min-height: 52px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.pickRow:hover {
+  background: var(--accent-bg);
+}
+
+.pickCover {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+
+.pickLoose {
+  display: grid;
+  place-items: center;
+  background: var(--elevated);
+  color: var(--text-2);
+}
+
+.pickName {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 담기 모달: 새 덱 만들기 */
+.pickNew {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--accent-border);
+  background: var(--accent-bg);
+  color: #000;
+}
+
+.newDeck {
+  margin-top: 4px;
+  padding: 6px 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.newDeckInput {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent-border);
+  font-size: 14px;
+}
+
+.newDeckInput:focus {
+  outline: none;
+}
+
+.newDeckBtn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  border: 1px solid var(--accent-border);
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.newDeckBtn:disabled {
+  opacity: 0.5;
+}
+
+.pickRow:disabled {
+  opacity: 0.6;
+}

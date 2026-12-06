@@ -1,7 +1,8 @@
-// pages/BrowsePage/BrowsePage.tsx — /browse 공유 덱 둘러보기. 검색창에서 Enter → /browse?q=검색어 (검색 결과)
+// pages/BrowsePage/BrowsePage.tsx — /browse?q=검색어 공유 덱 검색 결과. 검색창에서 Enter로 옴
+// 12/6: 둘러보기 화면은 없앰 (홈이 둘러보기) → 검색어 없이 /browse로 오면 홈으로
 // 로그인 없이도 열림. 로그인했으면 이미 저장한 덱에 "저장함" 표시
 import { useState } from "react";
-import { useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { Loading } from "../../components/Loading";
 import { useAuth } from "../../features/auth/useAuth";
 import { PublicDeckTile } from "../../features/decks/components/PublicDeckTile/PublicDeckTile";
@@ -20,11 +21,13 @@ export function BrowsePage() {
   const [sort, setSort] = useState<Sort>("popular");
   const decks = usePublicDecks({ q: q || undefined, category: category === "all" ? undefined : category, sort });
   const saved = useSavedDeckIds(!!session); // 로그아웃이면 요청 안 함
-  const here = q ? `/browse?q=${encodeURIComponent(q)}` : "/browse"; // 덱 화면에서 돌아올 곳
+  const here = `/browse?q=${encodeURIComponent(q)}`; // 덱 화면에서 돌아올 곳
+
+  if (!q) return <Navigate to="/" replace />; // 검색어가 없으면 볼 게 없음 → 홈 (replace: 뒤로 가기에 안 쌓임)
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>{q ? `‘${q}’ 검색 결과` : "공유 덱 둘러보기"}</h1>
+      <h1 className={styles.title}>‘{q}’ 검색 결과</h1>
 
       {/* 주제 필터 + 정렬 */}
       <div className={styles.controls}>
@@ -56,7 +59,7 @@ export function BrowsePage() {
         </div>
       </div>
 
-      {decks.isPending && <Loading label={q ? "검색하는 중…" : "공유 덱을 불러오는 중…"} />}
+      {decks.isPending && <Loading label="검색하는 중…" />}
       {decks.isError && (
         <div className={styles.empty}>
           <p className={styles.emptyTitle}>덱을 불러오지 못했어요</p>
@@ -65,8 +68,8 @@ export function BrowsePage() {
       )}
       {decks.isSuccess && decks.data.length === 0 && (
         <div className={styles.empty}>
-          <p className={styles.emptyTitle}>{q ? `‘${q}’에 맞는 덱이 없어요` : "이 주제는 공개된 덱이 아직 없어요"}</p>
-          <p>{q ? "철자를 확인하거나 다른 검색어로 다시 찾아보세요." : "다른 주제를 골라 보세요."}</p>
+          <p className={styles.emptyTitle}>‘{q}’에 맞는 덱이 없어요</p>
+          <p>철자를 확인하거나 다른 검색어 · 주제로 다시 찾아보세요.</p>
         </div>
       )}
       {decks.isSuccess && decks.data.length > 0 && (
@@ -76,7 +79,7 @@ export function BrowsePage() {
           </p>
           <div className={styles.grid}>
             {decks.data.map((d) => (
-              <PublicDeckTile key={d.deck.id} item={d} saved={saved.has(d.deck.id)} backTo={here} backLabel={q ? "검색 결과" : "둘러보기"} />
+              <PublicDeckTile key={d.deck.id} item={d} saved={saved.has(d.deck.id)} backTo={here} backLabel="검색 결과" />
             ))}
           </div>
         </section>
