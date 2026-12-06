@@ -1,7 +1,7 @@
 // config/extension.ts — 익스텐션 배포 정보 (12/7)
 // zip은 client/public/downloads/에 있음 → Vercel이 그대로 내보냄 (https://scene-card.vercel.app/downloads/…)
 // 버전 · zip은 scripts/pack-extension.sh가 같이 바꿈 (손으로 고치지 않아도 됨)
-export const EXTENSION_VERSION = "0.1.0";
+export const EXTENSION_VERSION = "0.1.1";
 export const EXTENSION_ZIP_URL = "/downloads/scenecard-extension.zip";
 
 // 개인정보처리방침에 적는 문의 메일

@@ -334,8 +334,9 @@
   display: flex;
   flex-direction: column;
   min-height: 210px; /* 손잡이 + 머리 + 저장 줄 + 입력 칸 한 줄은 꼭 보이게 (12/7: 170 → 210) */
-  border-top: 1px solid #e1e3e8;
-  background: #f7f8fa;
+  /* border-top: 1px solid #e1e3e8; background: #f7f8fa; ← 12/7 주석: 회색이라 위 자막 목록과 구분이 약했음 */
+  border-top: 2px solid #f1e9a8; /* 12/7 연한 A: 다듬기 전체를 아주 연한 노랑으로 → 목록(흰색)과 딱 구분 */
+  background: #fffef7;
   box-shadow: 0 -12px 24px rgba(20, 24, 32, 0.08);
 }
 /* 높이 손잡이: 맨 위 가장자리 (content/resize.js enableEditorResize) */
@@ -432,7 +433,7 @@
    - 버튼 줄은 오른쪽 16px 안쪽 → 글 칸 스크롤바와 안 부딪힘 */
 #sc-sidebar .sc-field {
   position: relative;
-  border: 1px solid #dcdfe4;
+  border: 1px solid #eee6b8; /* 12/7 연한 A: 회색(#dcdfe4) → 연한 노랑 테두리 */
   border-radius: 12px;
   background: #ffffff;
   overflow: hidden;
@@ -450,7 +451,9 @@
 /* 영어 · 해석 칸 높이 같게 (12/6): 14px 글 2줄 + 여백. 더 길면 칸 안에서 스크롤 */
 #sc-sidebar .sc-field-en textarea,
 #sc-sidebar .sc-field-ko textarea {
-  height: 66px;
+  /* height: 66px; ← 12/7 주석: 영어 칸 아래에 🖍 자리(34px)가 생겨서 글이 한 줄만 보였음 */
+  /* height: 86px; ← 12/7 주석 (2줄 + 아래 버튼 자리) */
+  height: 68px; /* 12/7 나영 결정: 더 낮게. 영어 칸은 2줄이면 칸 안에서 스크롤될 수 있음 */
 }
 #sc-sidebar .sc-field-ko textarea {
   padding-right: 64px; /* 오른쪽 아래 "✨ AI" 버튼 자리 → 글이 버튼 밑으로 안 들어감 */
@@ -603,12 +606,18 @@
   flex-wrap: wrap; /* 좁으면 저장이 다음 줄로 (글자가 세로로 깨지지 않게) */
   gap: 8px;
   padding: 12px 14px 14px; /* 12/6: 조금 더 높게 */
-  border-top: 1px solid #efe6a6;
-  background: #fffdf0; /* 연한 노랑 → 저장 줄이 눈에 띄게 (12/6) */
+  border-top: 1px solid #f1e9a8; /* 12/7 연한 A */
+  /* background: #fffae2; ← 12/7 주석 (다듬기보다 한 톤 진한 노랑) */
+  background: #ffffff; /* 12/7 나영 결정: 저장 줄은 흰 바탕 → 노란 버튼들이 또렷하게, 위 노란 다듬기와 선으로 구분 */
+  /* 12/7: 위로 옅은 그림자 → 다듬기(위)와 저장 줄(아래)이 나뉘는 느낌. 그림자가 위 몸통 위에 그려지게 앞으로 */
+  position: relative;
+  z-index: 3;
+  box-shadow: 0 -6px 14px rgba(20, 24, 32, 0.07);
 }
 /* 저장 줄 버튼은 한 단계 크게 (34px · 13px) */
 #sc-sidebar .sc-ed-foot .sc-pill {
-  height: 34px;
+  /* height: 34px; ← 12/7 주석 */
+  height: 38px; /* 12/7: 저장 · 시간 조절과 같은 높이 */
   padding: 0 14px;
   font-size: 13px;
 }
@@ -618,6 +627,11 @@
   background: #fff6a8;
   color: #1f2125;
   font-weight: 600;
+  /* 12/7: 너비 고정 — "▶ 구간 듣기" ↔ "■ 멈추기"로 글자가 바뀌어도 버튼 크기 · 옆 버튼 위치가 안 흔들리게
+     (긴 쪽 "구간 듣기" 기준, 글자는 가운데) */
+  width: 108px;
+  flex-shrink: 0;
+  justify-content: center;
 }
 #sc-sidebar .sc-preview:hover {
   background: #fff08a;
@@ -656,6 +670,7 @@
 #sc-sidebar .sc-done {
   margin-left: auto; /* 다음 줄로 내려가도 오른쪽 끝 */
   white-space: nowrap;
+  flex-shrink: 0; /* 12/7: 공간이 모자라도 줄어들지 않음 → "저/장" 세로로 깨지지 않게 */
   height: 38px;
   padding: 0 26px;
   border-radius: 999px;
@@ -820,4 +835,151 @@
 }
 #sc-sidebar ::-webkit-scrollbar-thumb:hover {
   background: #8a8e97;
+}
+
+/* ── 12/7 저장 줄 시간 조절 [− | 시작 · 끝 | 0.5초 ∨ | +] (B안) ── */
+#sc-sidebar .sc-tune {
+  /* height: 34px; ← 12/7 주석 */
+  height: 38px; /* 12/7: 저장 버튼(38px)과 같은 높이 */
+  gap: 4px;
+  padding: 0 4px;
+  background: #ffffff; /* 12/7: 회색 → 흰 바탕 (노란 저장 줄 위에서 또렷하게) */
+  border: 1px solid #eee6b8;
+}
+/* 12/7: 시간 조절 안 버튼 크게 (−·＋ 24 → 30px, 시작점/끝점 26 → 30px) */
+#sc-sidebar .sc-tune .sc-chip {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+  background: #f4f5f7; /* 흰 알약 안에서 구분되게 연한 회색 동그라미 */
+  border-color: #e3e5e9;
+}
+#sc-sidebar .sc-tune .sc-target-btn {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+#sc-sidebar .sc-tune .sc-step {
+  font-size: 13px;
+}
+#sc-sidebar .sc-target-pair {
+  display: inline-flex;
+  gap: 2px;
+}
+/* 시작 · 끝: 고른 쪽은 구간 듣기와 같은 노랑 알약, 안 고른 쪽은 흐린 글씨 */
+#sc-sidebar .sc-target-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b0b3b9;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#sc-sidebar .sc-target-btn:hover {
+  color: #5f636b;
+}
+#sc-sidebar .sc-target-btn[aria-pressed="true"] {
+  border-color: #c9b71e;
+  background: #fff6a8;
+  color: #1f2125;
+  font-weight: 600;
+}
+/* 12/7 A안: 전환 버튼 하나 [시작 ⇄] — 항상 노랑 (지금 움직이는 쪽) */
+#sc-sidebar .sc-target-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#sc-sidebar .sc-swap {
+  font-size: 11px;
+  font-weight: 400;
+  color: #8a7a10; /* 바꿀 수 있다는 표시 (노랑 위 진한 노랑) */
+}
+/* 간격 드롭다운 (알약 안, 테두리 없이) */
+#sc-sidebar .sc-tune .sc-step {
+  border: 0;
+  background: transparent;
+  color: #1f2125;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+/* 고른 쪽 시간 칸: 노란 테두리 */
+#sc-sidebar .sc-time-col.sc-target {
+  border-color: #c9b71e;
+  box-shadow: 0 0 0 2px #fff6a8;
+}
+/* 초기화: 제목 옆 밑줄 글씨 */
+#sc-sidebar .sc-undo-head {
+  height: auto;
+  padding: 0 2px;
+  font-size: 12px;
+  margin-right: auto; /* 윗 · 아래 문장 버튼은 오른쪽으로 */
+}
+
+/* ── 12/7 형광펜 (영어 칸) ──
+   뒤 층(.sc-hl-back)에 같은 글을 그리고 <mark>만 핑크로 → 앞의 textarea는 배경 투명이라 색이 비쳐 보임
+   글자 위치가 똑같아야 해서 글꼴 · 크기 · 줄간격 · 안쪽 여백을 textarea와 같게 */
+#sc-sidebar .sc-field-en textarea {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  padding-bottom: 28px; /* 오른쪽 아래 🖍 버튼 자리 → 마지막 줄이 버튼 밑으로 안 들어가게 (12/7: 34 → 28) */
+}
+#sc-sidebar .sc-hl-back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px 28px; /* 영어 칸 textarea와 같아야 색칠 위치가 맞음 */
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: transparent; /* 글자는 앞 textarea가 그림 → 뒤 층은 색만 */
+  background: #ffffff;
+  pointer-events: none;
+}
+#sc-sidebar .sc-hl-back mark {
+  color: transparent;
+  /* background: linear-gradient(transparent 45%, #ffc2d6 45%); ← 12/7 주석: 핑크 · 글자 아래 절반 */
+  /* 12/7 나영 결정: 진한 노랑 · 더 두껍게 · 양 끝을 사선으로 (형광펜 펜촉 단면처럼)
+     - 100deg 기울인 그라데이션 → 시작 · 끝이 비스듬히 잘림
+     - 높이는 글자의 아래 70% (이전 55%) → 더 두꺼움, 위쪽 30%는 비워서 글자 윗부분은 깨끗하게 */
+  background:
+    linear-gradient(100deg, transparent 0 4px, #ffd43b 7px calc(100% - 7px), transparent calc(100% - 4px) 100%)
+    no-repeat 0 100% / 100% 70%;
+  padding: 0 2px;
+  margin: 0 -2px; /* 좌우로 살짝 넘치게 칠해도 글자 위치는 그대로 (textarea와 어긋나지 않게) */
+  -webkit-box-decoration-break: clone; /* 두 줄로 넘어가도 줄마다 사선 끝 */
+  box-decoration-break: clone;
+}
+/* 12/7 버그: 영어 칸 textarea를 형광펜 층 위로 올리느라(z-index 1) 오른쪽 아래 버튼 줄까지 덮어서 🖍가 안 눌렸음
+   → 버튼 줄을 textarea보다 위로 (해석 칸은 textarea에 z-index가 없어서 원래 괜찮았음) */
+#sc-sidebar .sc-field-en .sc-ai-row {
+  z-index: 2;
+}
+#sc-sidebar .sc-hl-btn {
+  pointer-events: auto;
+  box-shadow: 0 0 0 3px #ffffff;
+  /* border-color: #e99ab6; background: #ffe4ee; ← 12/7 주석: 핑크 → 형광펜 색에 맞춰 노랑 */
+  border-color: #d9b31c;
+  background: #fff3b0;
+  font-weight: 500;
+}
+/* 12/7 펜 모드: 켜짐은 진한 핑크 · 영어 칸 커서는 십자 */
+#sc-sidebar .sc-hl-btn[aria-pressed="true"] {
+  /* background: #ffc2d6; border-color: #d4537e; ← 12/7 주석 (핑크) */
+  background: #ffd43b; /* 켜짐: 형광펜과 같은 진한 노랑 */
+  border-color: #b8960f;
+}
+#sc-sidebar .sc-field-en textarea.sc-pen {
+  cursor: crosshair;
 }

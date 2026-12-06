@@ -14,3 +14,4 @@ _backup/
 
 # 익스텐션 배포용 zip (12/7) — 커밋하지 않음
 _release/
+supabase/.temp/
