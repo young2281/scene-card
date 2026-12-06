@@ -33,6 +33,36 @@ export async function login(email, password) {
   return { ok: true, email: mail };
 }
 
+// 구글 로그인 (12/6)
+// 크롬이 띄운 작은 창에서 Supabase 구글 로그인 → 끝나면 https://<익스텐션ID>.chromiumapp.org/#access_token=… 로 돌아옴
+// 이 주소는 크롬이 이 익스텐션에만 넘겨줌 (다른 사이트로 안 감) → 거기서 토큰 2개를 꺼내 이메일 로그인과 똑같이 저장
+// ⚠️ Supabase → Authentication → URL Configuration → Redirect URLs에 chrome.identity.getRedirectURL() 값이 있어야 함
+//    (없으면 Supabase가 Site URL(웹)로 보내 버려서 창이 안 닫힘)
+export async function loginWithGoogle() {
+  const redirectTo = chrome.identity.getRedirectURL(); // https://<익스텐션ID>.chromiumapp.org/
+  const url = `${SUPABASE_URL}/auth/v1/authorize?${new URLSearchParams({ provider: "google", redirect_to: redirectTo })}`;
+  let back;
+  try {
+    back = await chrome.identity.launchWebAuthFlow({ url, interactive: true }); // 창을 닫으면 에러
+  } catch {
+    return { ok: false, error: "구글 로그인을 취소했어요" };
+  }
+  const hash = new URLSearchParams(new URL(back).hash.slice(1)); // #access_token=…&refresh_token=…
+  const accessToken = hash.get("access_token");
+  const refreshToken = hash.get("refresh_token");
+  if (!accessToken || !refreshToken)
+    return { ok: false, error: hash.get("error_description") || "구글 로그인에 실패했어요" };
+
+  // 토큰 주인 이메일 (팝업 "로그인됨: …" 표시용)
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${accessToken}` },
+  });
+  const user = await res.json().catch(() => ({}));
+  const email = user.email || "구글 계정";
+  await setAuth({ accessToken, refreshToken, email });
+  return { ok: true, email };
+}
+
 // access token 이 만료되었을 때 refresh token 으로 다시 가져옴
 export async function refresh() {
   const auth = await getAuth();

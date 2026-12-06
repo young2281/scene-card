@@ -8,6 +8,7 @@ globalThis.MSG = Object.freeze({
   LOGIN: "LOGIN", // { email, password } → Supabase 로그인 후 토큰 저장
   LOGOUT: "LOGOUT", // 저장된 토큰 지우기
   GET_AUTH: "GET_AUTH", // 지금 로그인한 이메일 (없으면 null)
+  LOGIN_GOOGLE: "LOGIN_GOOGLE", // 구글 로그인 창(chrome.identity) → Supabase 토큰 저장 (12/6)
 
   // content → background
   OPEN_LOGIN: "OPEN_LOGIN", // 로그인 필요할 때 툴바 팝업(로그인 창) 열기 시도

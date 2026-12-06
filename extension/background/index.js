@@ -17,6 +17,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       // popup.js 의 요청을 받아 popup.js로 응답 보냄
       auth.login(msg.email, msg.password).then(sendResponse);
       return true;
+    case MSG.LOGIN_GOOGLE:
+      // 로그인 창이 뜨면 팝업은 닫히지만, background는 계속 돌아서 토큰을 저장함 (다시 열면 로그인돼 있음)
+      auth.loginWithGoogle().then(sendResponse);
+      return true;
     case MSG.LOGOUT:
       // popup.js 의 요청을 받아 popup.js로 응답 보냄
       auth.clearAuth().then(() => sendResponse({ ok: true }));

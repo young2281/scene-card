@@ -63,6 +63,19 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
+// 구글 로그인 (12/6): 창이 뜨면 팝업이 닫혀서 답을 못 받을 수 있음 → 다시 열면 로그인돼 있음
+const googleBtn = document.getElementById("google");
+googleBtn.addEventListener("click", async () => {
+  showMsg("구글 로그인 창을 여는 중…");
+  googleBtn.disabled = true;
+  const r = await send({ type: MSG.LOGIN_GOOGLE });
+  googleBtn.disabled = false;
+  if (r?.ok) {
+    showMsg("로그인됐어요!", "ok");
+    refreshUI();
+  } else if (r) showMsg(r.error || "로그인 실패", "err");
+});
+
 logoutBtn.addEventListener("click", async () => {
   await send({ type: MSG.LOGOUT });
   showMsg("");
