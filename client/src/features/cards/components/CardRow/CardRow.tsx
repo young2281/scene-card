@@ -3,10 +3,11 @@
 import type { ReactNode } from "react";
 import type { Card } from "../../types";
 import { formatClock } from "../../../../lib/time";
+import { HighlightedText } from "../../../../components/HighlightedText";
 import styles from "./CardRow.module.css";
 
 type Props = {
-  card: Pick<Card, "videoId" | "original" | "translation" | "memo" | "startSeconds">; // 공유 덱 카드도 들어오게 필요한 칸만
+  card: Pick<Card, "videoId" | "original" | "translation" | "memo" | "startSeconds" | "phrases">; // 공유 덱 카드도 들어오게 필요한 칸만 (phrases는 내 카드에만)
   lead?: ReactNode; // 맨 앞에 넣을 것 (고르기 모드 체크 표시)
   media?: ReactNode; // 썸네일 자리에 넣을 것 (재생 중인 플레이어)
   extra?: ReactNode; // 해석 아래 덧붙일 줄 (복습 날짜 · 속한 덱)
@@ -25,7 +26,9 @@ export function CardRow({ card, lead, media, extra, action }: Props) {
         <span className={styles.time}>{formatClock(card.startSeconds)}</span>
       </div>
       <div className={styles.text}>
-        <span className={styles.en}>{card.original}</span>
+        <span className={styles.en}>
+          <HighlightedText text={card.original} phrases={card.phrases} /> {/* 12/7: 형광펜 칠한 표현 */}
+        </span>
         {card.translation && <span className={styles.ko}>{card.translation}</span>}
         {card.memo && <span className={styles.memo}>메모 · {card.memo}</span>}
         {extra}

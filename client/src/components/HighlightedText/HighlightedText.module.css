@@ -1,0 +1,9 @@
+/* HighlightedText — 형광펜 (익스텐션 sidebar.css .sc-hl-back mark와 같은 모양, 12/7) */
+.mark {
+  color: inherit;
+  background: linear-gradient(100deg, transparent 0 4px, #ffd43b 7px calc(100% - 7px), transparent calc(100% - 4px) 100%) no-repeat 0 100% / 100% 70%;
+  padding: 0 2px;
+  margin: 0 -2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

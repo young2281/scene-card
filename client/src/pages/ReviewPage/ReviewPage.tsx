@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loading } from "../../components/Loading";
 import { Modal } from "../../components/Modal";
 import { ScenePlayer } from "../../components/ScenePlayer";
+import { HighlightedText } from "../../components/HighlightedText";
 import { CardEditor } from "../../features/cards/components/CardEditor/CardEditor";
 import { useDeckCards } from "../../features/cards/hooks/useDeckCards";
 import { cardKeys } from "../../features/cards/queryKeys";
@@ -252,7 +253,9 @@ export function Session({ items: initial, deckMode, backTo, backState, preview =
           <p className={styles.promptText}>소리를 먼저 듣고, 어떤 표현인지 떠올려 보세요</p>
         ) : (
           <section className={styles.answer}>
-            <p className={styles.en}>{card.original}</p>
+            <p className={styles.en}>
+              <HighlightedText text={card.original} phrases={card.phrases} /> {/* 12/7: 칠한 표현 형광펜 */}
+            </p>
             <p className={styles.ko}>{card.translation}</p>
             {card.memo && <p className={styles.memo}>메모 · {card.memo}</p>}
           </section>
