@@ -113,6 +113,10 @@ async function askGemini(prompt: string, json = false): Promise<string> {
     throw new HttpError(429, "AI 해석 한도가 찼어요. 잠시 후 다시 해 주세요.");
   if (!res.ok) {
     console.error("[translate] Gemini 오류", res.status, body.error?.message);
+    // ✏️ 12/7: 서버 위치가 Gemini 지원 지역이 아니면 Google이 400 "User location is not supported"로 거절함
+    //   (Render 싱가포르 리전에서 확인) → 우리 버그가 아니라 설정 문제라 503 (터미널 [server error] 로그도 안 남김)
+    if (body.error?.message?.includes("User location is not supported"))
+      throw new HttpError(503, "지금 서버 위치에서는 AI 해석을 쓸 수 없어요. 기본 번역을 써 주세요.");
     throw new HttpError(502, "AI 해석 서버에 문제가 있습니다.");
   }
   const text = body.candidates?.[0]?.content?.parts
