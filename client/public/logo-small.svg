@@ -1,0 +1,8 @@
+<!-- 16~32px용 작은 로고: 카드를 키우고 선을 두껍게 (작으면 얇은 선이 뭉개져서). 웹 탭 아이콘 · 확장 16px에 씀 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#ffffff" stroke="#d9dbe0" stroke-width="4"/>
+  <g transform="rotate(-8 64 64)">
+    <rect x="20" y="30" width="88" height="68" rx="12" fill="#f2ea4e" stroke="#1f2125" stroke-width="10"/>
+    <path d="M53 46 L82 64 L53 82 Z" fill="#1f2125"/>
+  </g>
+</svg>
