@@ -66,11 +66,6 @@ async function callGoogle(text: string, target: string): Promise<string> {
 // ── Gemini 호출 (engine: "ai") ──
 // 모델 이름은 코드에 박지 않고 env로 (AI Studio에서 보이는 이름 그대로. 바꿀 때 코드 수정 X)
 async function callGemini(text: string): Promise<string> {
-  const key = process.env.GEMINI_API_KEY?.trim();
-  const model = process.env.GEMINI_MODEL?.trim();
-  if (!key || !model)
-    throw new HttpError(503, "AI 해석이 아직 설정되지 않았습니다. (서버 GEMINI_API_KEY · GEMINI_MODEL)");
-
   // 지시문: 해석 한 줄만 돌려받기 (설명 · 따옴표 · 원문 반복 없이 → 그대로 해석 칸에 넣음)
   const prompt = [
     "다음은 영어 영상 자막 한 줄이다. 자연스러운 한국어 구어체로 해석해라.",
@@ -79,6 +74,16 @@ async function callGemini(text: string): Promise<string> {
     "",
     text,
   ].join("\n");
+  return askGemini(prompt);
+}
+
+// Gemini 한 번 부르기 (12/7: 해석 · 표현 뜻이 같이 씀 → 키 확인 · 타임아웃 · 에러 처리를 한 곳에)
+//   json: true면 JSON으로만 답하게 (responseMimeType) → 표현 여러 개를 한 번에 받을 때
+async function askGemini(prompt: string, json = false): Promise<string> {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  const model = process.env.GEMINI_MODEL?.trim();
+  if (!key || !model)
+    throw new HttpError(503, "AI 해석이 아직 설정되지 않았습니다. (서버 GEMINI_API_KEY · GEMINI_MODEL)");
 
   let res: Response;
   try {
@@ -86,28 +91,65 @@ async function callGemini(text: string): Promise<string> {
     res = await fetch(`${GEMINI_BASE}/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        ...(json ? { generationConfig: { responseMimeType: "application/json" } } : {}),
+      }),
       signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
     });
-  } catch {
+  } catch (e) {
+    // ✏️ 12/7: 시간 초과 · 연결 실패를 나눔 + 진짜 원인을 터미널에 남김 (이름 · cause)
+    const err = e as Error & { cause?: unknown };
+    console.error("[translate] Gemini 요청 실패", err.name, err.message, err.cause ?? "");
+    if (err.name === "TimeoutError") // AbortSignal.timeout이 끊음 = 9초 안에 응답 없음
+      throw new HttpError(504, "AI 해석 시간이 초과됐어요. 다시 눌러 주세요.");
     throw new HttpError(502, "AI 해석 서버에 연결하지 못했습니다.");
   }
-  const json = (await res.json().catch(() => ({}))) as {
+  const body = (await res.json().catch(() => ({}))) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
     error?: { message?: string };
   };
   if (res.status === 429) // 무료 한도(분당 · 하루) 초과
     throw new HttpError(429, "AI 해석 한도가 찼어요. 잠시 후 다시 해 주세요.");
   if (!res.ok) {
-    console.error("[translate] Gemini 오류", res.status, json.error?.message);
+    console.error("[translate] Gemini 오류", res.status, body.error?.message);
     throw new HttpError(502, "AI 해석 서버에 문제가 있습니다.");
   }
-  const translated = json.candidates?.[0]?.content?.parts
+  const text = body.candidates?.[0]?.content?.parts
     ?.map((p) => p.text ?? "")
     .join("")
     .trim();
-  if (!translated) throw new HttpError(502, "AI 해석 결과가 비어 있습니다.");
-  return translated;
+  if (!text) throw new HttpError(502, "AI 해석 결과가 비어 있습니다.");
+  return text;
+}
+
+// ── 표현 뜻 여러 개를 한 번에 (12/7 단어장) ──
+// "이 문장에서의 뜻"을 물음 (green light → 신호등이 아니라 "허락") · 한국어 짧게
+// 결과는 들어온 순서대로 뜻 배열. 못 받은 칸은 "" (다음에 다시 채움)
+export async function explainPhrases(items: { phrase: string; sentence: string }[]): Promise<string[]> {
+  if (!items.length) return [];
+  const list = items.map((it, i) => ({ i, phrase: it.phrase, sentence: it.sentence }));
+  const prompt = [
+    "아래는 영어 문장과 그 안에서 학습자가 표시한 표현 목록이다.",
+    "각 표현이 그 문장 안에서 뜻하는 바를 한국어로 짧게(20자 안팎) 써라.",
+    "숙어 · 구동사는 글자 그대로가 아니라 문장 속 뜻으로. 설명 · 예문 · 품사는 쓰지 마라.",
+    '[{"i": 번호, "m": "뜻"}] 모양의 JSON 배열만 출력해라.',
+    "",
+    JSON.stringify(list),
+  ].join("\n");
+  const raw = await askGemini(prompt, true);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new HttpError(502, "AI 뜻 결과를 읽지 못했습니다.");
+  }
+  const out = items.map(() => "");
+  if (Array.isArray(parsed))
+    for (const r of parsed as { i?: unknown; m?: unknown }[])
+      if (typeof r?.i === "number" && typeof r?.m === "string" && r.i >= 0 && r.i < out.length)
+        out[r.i] = r.m.trim().slice(0, 100);
+  return out;
 }
 
 // ── POST /api/translate ──
