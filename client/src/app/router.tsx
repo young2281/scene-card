@@ -21,6 +21,7 @@ import { SharedStudyPage } from "../pages/SharedStudyPage/SharedStudyPage";
 import { NotFoundPage } from "../pages/NotFoundPage/NotFoundPage";
 import { AuthCallbackPage } from "../pages/AuthCallbackPage/AuthCallbackPage";
 import { MyDeckPage } from "../pages/MyDeckPage/MyDeckPage";
+import { WordsPage } from "../pages/WordsPage/WordsPage";
 import { LibraryGuest } from "../pages/LibraryPage/LibraryGuest";
 import { ExtensionPage } from "../pages/ExtensionPage/ExtensionPage";
 import { PrivacyPage } from "../pages/PrivacyPage/PrivacyPage";
@@ -58,6 +59,7 @@ export const router = createBrowserRouter([
           { path: "/decks/:deckId", element: <DeckPage /> },
           { path: "/my/decks/:deckId", element: <MyDeckPage /> }, // 내 덱 상세 (공유 덱과 같은 화면, 12/6)
           { path: "/profile", element: <ProfilePage /> },
+          { path: "/words", element: <WordsPage /> }, // 단어장 (형광펜으로 칠한 표현, 12/7)
           {
             element: <RequireAdmin />, // 여기부터 관리자만
             children: [{ path: "/admin", element: <AdminPage /> }],

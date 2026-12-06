@@ -39,6 +39,14 @@ export function Nav({ loggedIn, stars = 0, name = "", avatar = "", search, secti
           </svg>
           내 저장소
         </NavLink>
+        {/* 12/7 단어장: 익스텐션에서 🖍로 칠한 표현 모음 */}
+        <NavLink to="/words" className={({ isActive }) => tabClass(isActive)}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
+            <path d="M5 17a3 3 0 0 1 3-3h11" />
+          </svg>
+          단어장
+        </NavLink>
         {search}
       </nav>
 
