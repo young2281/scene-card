@@ -3,13 +3,13 @@
 // 데이터를 직접 받아오지 않음: 덱 · 카드 · 버튼은 쓰는 페이지가 넘겨 줌 (페이지가 기능 hook들을 조립)
 //   pages/components에 두는 이유: decks(덱) · cards(CardRow)를 같이 쓰는 화면이라 한 기능(features) 안에 못 넣음
 //     → 기능끼리 서로 import하지 않는 규칙을 지키려고, 여러 페이지가 같이 쓰는 "페이지 조각"으로 둠
-// 이 안에서 하는 일: 카드 ▶ 재생(한 번에 한 장) · 재생 실패 안내
+// 이 안에서 하는 일: 카드 ▶ → 장면 재생 모달(ScenePreview, 12/7) · 재생 실패 안내는 모달 안 플레이어가 함
 import { useEffect, useState, type ReactNode } from "react";
+import { ScenePreview } from "../ScenePreview";
 import { BackLink } from "../../../components/BackLink";
 import { DeckHero } from "../../../components/DeckHero";
-import { ThumbPlayer } from "../../../components/ThumbPlayer";
 import { CardRow } from "../../../features/cards/components/CardRow/CardRow";
-import { loadYouTubeApi, youtubeLink } from "../../../lib/youtube";
+import { loadYouTubeApi } from "../../../lib/youtube";
 import styles from "./DeckDetailView.module.css";
 
 // 화면에 필요한 카드 칸만 (공유 덱 카드엔 memo가 없고, 내 카드엔 있음)
@@ -21,6 +21,7 @@ export type DetailCard = {
   startSeconds: number;
   endSeconds: number;
   memo?: string;
+  phrases?: { text: string; occurrence: number }[]; // 12/7 형광펜 (내 덱 상세만, 공유 덱 카드엔 없음)
 };
 
 type Props = {
@@ -36,8 +37,8 @@ type Props = {
 };
 
 export function DeckDetailView({ back, title, description, coverUrl, byline, actions, cards, cardAction, children }: Props) {
-  const [playing, setPlaying] = useState<number | null>(null); // 지금 재생 중인 카드 id (한 번에 한 장)
-  const [playError, setPlayError] = useState<{ id: number; message: string } | null>(null);
+  // const [playing, setPlaying] … · const [playError, setPlayError] … ← 12/7 주석: 칸 안 재생 → 모달로
+  const [preview, setPreview] = useState<DetailCard | null>(null); // 모달로 재생할 카드
 
   // ▶를 누르는 순간 재생되게 YouTube 플레이어를 미리 불러 둠
   useEffect(() => {
@@ -57,50 +58,19 @@ export function DeckDetailView({ back, title, description, coverUrl, byline, act
             key={card.id}
             card={{ ...card, memo: card.memo ?? "" }}
             media={
-              playing === card.id ? (
-                <ThumbPlayer
-                  key={`${card.id}-${card.startSeconds}-${card.endSeconds}`}
-                  videoId={card.videoId}
-                  start={card.startSeconds}
-                  end={card.endSeconds}
-                  onEnd={() => setPlaying((p) => (p === card.id ? null : p))}
-                  onError={(message) => {
-                    setPlaying(null);
-                    setPlayError({ id: card.id, message });
-                  }}
-                />
-              ) : (
-                // 썸네일 가운데 ▶ (누르면 그 칸 안에서 재생)
-                <button
-                  type="button"
-                  className={styles.thumbPlay}
-                  onClick={() => {
-                    setPlaying(card.id);
-                    setPlayError(null);
-                  }}
-                  aria-label={`장면 재생 · ${card.original}`}
-                  title="이 장면 재생"
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M6.5 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L8 4.64a1 1 0 0 0-1.5.86z" />
-                  </svg>
-                </button>
-              )
-            }
-            extra={
-              playError?.id === card.id && (
-                <span className={styles.playError} role="alert">
-                  ⚠ 재생할 수 없어요 · {playError.message}{" "}
-                  <a href={youtubeLink(card.videoId, card.startSeconds)} target="_blank" rel="noreferrer">
-                    YouTube에서 열기
-                  </a>
-                </span>
-              )
+              // 12/7 유튜브 규정: 썸네일(112×63) 안에서 축소 재생하던 걸 → ▶ 누르면 ScenePreview 모달로 크게
+              // (이전: playing === card.id ? <ThumbPlayer … /> : ▶ 버튼 · 실패 안내 extra — 백업은 주석 대신 git 기록으로)
+              <button type="button" className={styles.thumbPlay} onClick={() => setPreview(card)} aria-label={`장면 재생 · ${card.original}`} title="이 장면 재생">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M6.5 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L8 4.64a1 1 0 0 0-1.5.86z" />
+                </svg>
+              </button>
             }
             action={cardAction?.(card)}
           />
         ))}
       </section>
+      {preview && <ScenePreview scene={preview} onClose={() => setPreview(null)} />}
       {children}
     </div>
   );

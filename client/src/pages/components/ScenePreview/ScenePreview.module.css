@@ -1,0 +1,18 @@
+/* ScenePreview — 모달 안: 플레이어(16:9, 모달 폭 꽉) + 문장 · 해석 (12/7) */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.en {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ko {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}

@@ -1,13 +1,14 @@
 // components/ThumbPlayer/ThumbPlayer.tsx — 썸네일 칸 안에서 장면 구간(start~end 초)을 소리와 함께 재생
-// 데이터를 모름 → 공용 components. 저장소 · 덱 · 복습 화면이 CardRow의 media 자리 등에 넣어 씀
+// 데이터를 모름 → 공용 components. 12/7부터 장면 카드(SceneTile)만 씀 (저장소 · 덱 상세는 ScenePreview 모달로)
 // ▶를 누른 직후에 만들어져야 브라우저가 소리 나는 자동 재생을 허락함
 // muted: 무음으로 재생 (12/6: 마우스만 올린 hover 재생은 브라우저가 소리를 막아서). 바꾸면 플레이어를 새로 안 만들고 소리만 켜고 끔
 // 부모(썸네일 칸)는 position: relative 여야 하고, 이 컴포넌트는 그 칸을 가득 채움
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { LOAD_FAILED, hideCaptions, loadYouTubeApi, playbackErrorMessage, type YTPlayer } from "../../lib/youtube";
 import styles from "./ThumbPlayer.module.css";
 
-// YouTube는 플레이어를 200×200px 이상으로 쓰라고 함 → 이 크기로 만들고 썸네일 크기로 축소해서 보여 줌
+// YouTube는 플레이어를 200×200px 이상으로 쓰라고 함 → 12/7: 축소 없이 칸 크기 그대로 (칸이 200px 이상이어야 함)
+// 아래 값은 칸 크기를 못 읽었을 때만 쓰는 기본값
 const BASE_W = 356;
 const BASE_H = 200;
 const READY_TIMEOUT_MS = 10_000; // 이 안에 준비 안 되면 불러오기 실패로 봄
@@ -24,7 +25,7 @@ type Props = {
 export function ThumbPlayer({ videoId, start, end, onEnd, onError, muted = false }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const holder = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.3);
+  // const [scale, setScale] = useState(0.3); ← 12/7 주석 (축소 안 함)
 
   // 부모가 다시 그려져도 플레이어를 새로 만들지 않게, 콜백은 ref로 들고 있음
   const callbacks = useRef({ onEnd, onError });
@@ -48,15 +49,16 @@ export function ThumbPlayer({ videoId, start, end, onEnd, onError, muted = false
   }, [muted]);
 
   // 칸 너비에 맞춰 축소 비율을 정함. 칸 크기가 바뀌면 다시 계산함
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const fit = () => setScale(el.clientWidth / BASE_W);
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  // (12/7 주석) 예전: 356×200으로 만들고 칸 폭에 맞춰 transform: scale로 축소 → 유튜브 규정(최소 200×200) 위반
+  // useLayoutEffect(() => {
+  //   const el = box.current;
+  //   if (!el) return;
+  //   const fit = () => setScale(el.clientWidth / BASE_W);
+  //   fit();
+  //   const ro = new ResizeObserver(fit);
+  //   ro.observe(el);
+  //   return () => ro.disconnect();
+  // }, []);
 
   // 플레이어 만들기 → 재생 → 끝나거나 없어지면 정리함
   useEffect(() => {
@@ -85,8 +87,9 @@ export function ThumbPlayer({ videoId, start, end, onEnd, onError, muted = false
       .then((YT) => {
         if (dead) return;
         player = new YT.Player(slot, {
-          width: BASE_W,
-          height: BASE_H,
+          // 12/7: 칸 실제 크기 그대로 (축소 X). CSS(.holder iframe)가 칸을 가득 채움
+          width: box.current?.clientWidth || BASE_W,
+          height: box.current?.clientHeight || BASE_H,
           videoId,
           playerVars: {
             start: Math.floor(start), // 구간 시작
@@ -137,7 +140,8 @@ export function ThumbPlayer({ videoId, start, end, onEnd, onError, muted = false
 
   return (
     <div ref={box} className={styles.box}>
-      <div ref={holder} className={styles.holder} style={{ width: BASE_W, height: BASE_H, transform: `scale(${scale})` }} />
+      {/* <div … style={{ width: BASE_W, height: BASE_H, transform: `scale(${scale})` }} /> ← 12/7 주석 (축소) */}
+      <div ref={holder} className={styles.holder} />
     </div>
   );
 }

@@ -39,72 +39,62 @@
   display: block;
 }
 
-/* ▶ 재생 (왼쪽 아래, 폰 · 키보드용) */
-.play {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  padding: 0 0 0 2px;
-  border: 0;
-  border-radius: 15px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #ffffff;
-  font-size: 12px;
+/* (12/7 주석) 영상 위에 올리던 ▶ · 🔇 · 실패 안내 · ＋/✓ → 유튜브 규정(플레이어 위 덮기 금지) 때문에 아래 글 줄로 옮김 */
+
+/* 영상 아래 줄: 글(왼쪽, 누르면 덱) + 버튼(오른쪽) */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 10px 12px 12px;
+  border-top: 1px solid var(--border);
 }
 
-/* 🔇/🔈 소리 (재생 중 왼쪽 아래) */
-.sound {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  z-index: 2; /* 플레이어 위 */
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
-}
-
-/* 재생 실패 → 유튜브에서 보기 */
-.failed {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  height: 26px;
-  padding: 0 10px;
+.buttons {
   display: flex;
   align-items: center;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 600;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
-/* ＋/✓ (오른쪽 아래, 페이지가 채움) */
-.action {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 2; /* 플레이어 위 */
+/* ▶ / ■ (누르면 재생 · 멈춤) */
+.play {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 0 1px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.play:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.playOn {
+  border-color: var(--accent-border);
+  background: var(--accent);
+  color: #000;
+}
+
+.failed {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: underline;
 }
 
 /* 영상 아래 글 (영상과 가는 선으로 나눔) */
 .text {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 12px 12px;
   min-width: 0;
-  border-top: 1px solid var(--border);
   color: var(--text);
 }
 

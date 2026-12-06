@@ -10,62 +10,61 @@ import { youtubeLink, youtubeThumb } from "../../../../lib/youtube";
 import type { SceneItem } from "../../types";
 import styles from "./SceneTile.module.css";
 
+// 12/7 유튜브 규정에 맞춤: 플레이어는 최소 200×200 · 플레이어 위에 덮는 버튼 금지 · 자동 재생은 사용자가 누른 뒤에만
+//   → ▶를 눌러야 재생 (hover 무음 재생 없앰), 카드 최소 폭 356px(SceneGrid)이라 영상이 200px 이상 실제 크기
+//   → ▶/■ · ＋/✓는 영상 아래 글 줄 오른쪽으로 (영상 위에 아무것도 안 올림), 🔇 없앰 (누른 뒤라 처음부터 소리 켬)
 type Props = {
   scene: SceneItem;
   playing: boolean;
-  muted: boolean;
   failed?: string; // 재생 실패 사유 → "유튜브에서 보기"
-  action?: ReactNode; // 오른쪽 아래 버튼 (＋ / ✓)
+  action?: ReactNode; // 오른쪽 버튼 (＋ / ✓)
   linkState?: unknown; // 공개 덱 화면에 넘길 state (뒤로 가기 정보)
-  onPlay: () => void; // ▶ 버튼 (폰 · 키보드)
+  onPlay: () => void;
   onStop: () => void;
-  onToggleMute: () => void;
   onError: (message: string) => void;
 };
 
-export function SceneTile({ scene, playing, muted, failed, action, linkState, onPlay, onStop, onToggleMute, onError }: Props) {
+export function SceneTile({ scene, playing, failed, action, linkState, onPlay, onStop, onError }: Props) {
   const to = `/browse/${scene.deckId}`;
   return (
     <article className={styles.tile}>
       <div className={styles.media}>
-        {/* 썸네일 = 덱으로 가는 링크 (재생 중엔 플레이어가 위를 덮음) */}
-        <Link to={to} state={linkState} className={styles.thumbLink} tabIndex={-1} aria-hidden="true">
-          <img className={styles.thumb} src={youtubeThumb(scene.videoId)} alt="" loading="lazy" />
-        </Link>
-        {playing && (
-          <ThumbPlayer
-            videoId={scene.videoId}
-            start={scene.startSeconds}
-            end={scene.endSeconds}
-            muted={muted}
-            onEnd={onStop}
-            onError={onError}
-          />
-        )}
         {playing ? (
-          <button type="button" className={styles.sound} onClick={onToggleMute} aria-label={muted ? "소리 켜기" : "소리 끄기"} title={muted ? "소리 켜기" : "소리 끄기"}>
-            {muted ? "🔇" : "🔈"}
-          </button>
+          // 재생 중: 칸 크기 그대로(축소 없음) 플레이어만
+          <ThumbPlayer videoId={scene.videoId} start={scene.startSeconds} end={scene.endSeconds} onEnd={onStop} onError={onError} />
         ) : (
-          !failed && (
-            // 폰(hover 없음) · 키보드용 재생 버튼. 마우스는 올리기만 해도 재생
-            <button type="button" className={styles.play} onClick={onPlay} aria-label={`장면 재생 · ${scene.original}`}>
-              ▶
-            </button>
-          )
+          // 썸네일 = 덱으로 가는 링크
+          <Link to={to} state={linkState} className={styles.thumbLink} tabIndex={-1} aria-hidden="true">
+            <img className={styles.thumb} src={youtubeThumb(scene.videoId)} alt="" loading="lazy" />
+          </Link>
         )}
-        {failed && (
-          <a className={styles.failed} href={youtubeLink(scene.videoId, scene.startSeconds)} target="_blank" rel="noreferrer" title={failed}>
-            유튜브에서 보기 ↗
-          </a>
-        )}
-        {action && <div className={styles.action}>{action}</div>}
       </div>
 
-      <Link to={to} state={linkState} className={styles.text} aria-label={`${scene.deckTitle} 덱 열기 · ${scene.original}`}>
-        <span className={styles.sentence}>{scene.original}</span>
-        <span className={styles.deckTitle}>{scene.deckTitle}</span>
-      </Link>
+      <div className={styles.row}>
+        <Link to={to} state={linkState} className={styles.text} aria-label={`${scene.deckTitle} 덱 열기 · ${scene.original}`}>
+          <span className={styles.sentence}>{scene.original}</span>
+          <span className={styles.deckTitle}>{scene.deckTitle}</span>
+          {failed && (
+            <a className={styles.failed} href={youtubeLink(scene.videoId, scene.startSeconds)} target="_blank" rel="noreferrer" title={failed} onClick={(e) => e.stopPropagation()}>
+              재생할 수 없어요 · 유튜브에서 보기 ↗
+            </a>
+          )}
+        </Link>
+        <div className={styles.buttons}>
+          {!failed && (
+            <button
+              type="button"
+              className={playing ? `${styles.play} ${styles.playOn}` : styles.play}
+              onClick={playing ? onStop : onPlay}
+              aria-label={`${playing ? "재생 멈추기" : "장면 재생"} · ${scene.original}`}
+              title={playing ? "멈추기" : "이 장면 재생"}
+            >
+              {playing ? "■" : "▶"}
+            </button>
+          )}
+          {action}
+        </div>
+      </div>
     </article>
   );
 }
@@ -75,7 +74,7 @@ export function SceneTileSkeleton() {
   return (
     <div className={styles.tile} aria-hidden="true">
       <div className={`${styles.media} ${styles.skeleton}`} />
-      <div className={styles.text}>
+      <div className={styles.text} style={{ padding: "10px 12px 12px" }}>
         <span className={`${styles.skeletonLine} ${styles.skeleton}`} />
         <span className={`${styles.skeletonLine} ${styles.skeletonShort} ${styles.skeleton}`} />
       </div>

@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "../../components/Icons";
 import { Loading } from "../../components/Loading";
 import { Modal, ModalActions } from "../../components/Modal";
-import { ThumbPlayer } from "../../components/ThumbPlayer";
+import { ScenePreview, type PreviewScene } from "../components/ScenePreview"; // 12/7: 썸네일 축소 재생 대신 모달
 import { Toast } from "../../components/Toast";
 import { CardEditor } from "../../features/cards/components/CardEditor/CardEditor";
 import { CardRow } from "../../features/cards/components/CardRow/CardRow";
@@ -29,7 +29,7 @@ import { track } from "../../lib/busy";
 import { coverBackground } from "../../lib/cover";
 import { CoverError, resizeCover } from "../../lib/image";
 import { reviewStatus } from "../../lib/time";
-import { loadYouTubeApi, youtubeLink } from "../../lib/youtube";
+import { loadYouTubeApi } from "../../lib/youtube"; // youtubeLink: 실패 안내가 모달로 가서 안 씀 (12/7)
 import { useCardDecks } from "./useCardDecks";
 import styles from "./LibraryPage.module.css";
 import { Segmented } from "../../components/Segmented";
@@ -72,8 +72,11 @@ export function LibraryPage() {
   const [target, setTarget] = useState<number | null>(null); // "덱에 넣기" 대상 덱
   const [menu, setMenu] = useState<number | null>(null); // 메뉴가 열린 카드 id
   const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null); // 메뉴를 fixed로 띄울 위치
-  const [playing, setPlaying] = useState<number | null>(null);
-  const [playError, setPlayError] = useState<{ id: number; message: string } | null>(null);
+  // const [playing, setPlaying] = useState<number | null>(null);
+  // const [playError, setPlayError] = useState<{ id: number; message: string } | null>(null);
+  // ↑ 12/7 주석: 썸네일 안 재생 · 실패 안내 → ScenePreview 모달(실패 안내는 모달 안 ScenePlayer가 함)
+  const playing: number | null = null; // 아래 ▶ 버튼 모양 코드가 그대로 쓰게 둠 (항상 ▶)
+  const [previewCard, setPreviewCard] = useState<PreviewScene | null>(null); // 모달로 재생할 카드
   const [toast, setToast] = useState<string | null>(null); // 위쪽 알림 문구
   const toastTimer = useRef<number | undefined>(undefined);
 
@@ -195,10 +198,11 @@ export function LibraryPage() {
   /* ---------- 카드 동작 ---------- */
   const toggleSel = (id: number) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
-  // ▶: 그 카드 썸네일 안에서 장면 구간 재생 (한 번에 하나, 다시 누르면 멈춤)
+  // ▶: 장면 재생 모달 (12/7 유튜브 규정: 112×63 썸네일 안 축소 재생 → 모달에서 크게)
+  // 이전: setPlaying((p) => (p === id ? null : id)); setPlayError(null);
   const preview = (id: number) => {
-    setPlaying((p) => (p === id ? null : id));
-    setPlayError(null);
+    const c = byId.get(id);
+    if (c) setPreviewCard(c);
     setMenu(null);
   };
 
@@ -571,22 +575,7 @@ export function LibraryPage() {
                           </span>
                         )
                       }
-                      media={
-                        !selectable &&
-                        playing === c.id && (
-                          <ThumbPlayer
-                            key={`${c.id}-${c.startSeconds}-${c.endSeconds}`}
-                            videoId={c.videoId}
-                            start={c.startSeconds}
-                            end={c.endSeconds}
-                            onEnd={() => setPlaying((p) => (p === c.id ? null : p))}
-                            onError={(message) => {
-                              setPlaying(null);
-                              setPlayError({ id: c.id, message });
-                            }}
-                          />
-                        )
-                      }
+                      // media={!selectable && playing === c.id && <ThumbPlayer … />} ← 12/7 주석: 모달로 재생
                       extra={
                         <>
                           <span className={status.due ? styles.reviewDue : styles.reviewNext}>{status.text}</span>
@@ -596,14 +585,7 @@ export function LibraryPage() {
                               {new Date(c.createdAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}
                             </span>
                           )}
-                          {playError?.id === c.id && (
-                            <span className={styles.playError} role="alert">
-                              ⚠ 재생할 수 없어요 · {playError.message}{" "}
-                              <a href={youtubeLink(c.videoId, c.startSeconds)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-                                YouTube에서 열기
-                              </a>
-                            </span>
-                          )}
+                          {/* 재생 실패 안내 ← 12/7: 모달(ScenePreview) 안 플레이어가 보여 줌 */}
                         </>
                       }
                       action={
@@ -911,6 +893,7 @@ export function LibraryPage() {
         </Modal>
       )}
 
+      {previewCard && <ScenePreview scene={previewCard} onClose={() => setPreviewCard(null)} />}
       {toast && <Toast text={toast} onClose={() => setToast(null)} />}
     </div>
   );
