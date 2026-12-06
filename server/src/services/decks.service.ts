@@ -38,6 +38,7 @@ import type {
   DeckData,
   UpdateDeckInput,
 } from "../types/deck.types";
+import { parseCategory as category } from "../utils/categories";
 import HttpError from "../utils/httpError";
 import {
   booleanField,
@@ -53,23 +54,7 @@ import {
 //    카테고리 검사 · 표지 경로 · 저장 수 세기 · "내 덱인지" 확인
 // ═══════════════════════════════════════════
 
-// 카테고리: 깔끔하게 정해진 목록만 허용
-// 12/4 결정: 7개 → 5개로 묶음 (일상·여행 / 영화·드라마 / 회의·비즈니스 / 뉴스·교양 / 인터뷰·팟캐스트)
-//   travel → daily, interview · podcast → talk 로 옮김 (supabase/migrations/20261204090000_categories_five.sql)
-const CATEGORIES = [
-  "daily", // 일상·여행
-  "movie", // 영화·드라마
-  "business", // 회의·비즈니스
-  "news", // 뉴스·교양
-  "talk", // 인터뷰·팟캐스트
-];
-
-function category(value: unknown): string {
-  const v = textField(value, "category"); // 없으면 ""
-  if (v && !CATEGORIES.includes(v))
-    throw new HttpError(400, "카테고리가 올바르지 않습니다.");
-  return v;
-}
+// 카테고리 검사는 utils/categories.ts (12/6: 장면 둘러보기도 같이 써서 옮김)
 
 // 표지 이미지 (Storage)
 const COVER_BUCKET = "Deck Cover"; // EnglishCard 때 만든 Storage 버킷 재사용 (Public 켜야 getPublicUrl 주소가 열림)
@@ -96,21 +81,22 @@ function coverPathFromUrl(url: string | null): string | null {
   return decodeURIComponent(url.slice(prefix.length).split("?")[0]);
 }
 
-// 저장 수 = 이 덱을 출처(source_deck_id)로 가진 덱 개수 (EnglishCard countSaves와 같음)
-//   예) 12번 덱을 3명이 저장 → source_deck_id = 12 인 덱이 3개 → 저장 수 3
-async function countSaves(deckIds: number[]): Promise<Map<number, number>> {
-  const saves = new Map<number, number>();
-  if (deckIds.length === 0) return saves; // 빈 배열로 .in()을 부르지 않게
+// 12/6: 저장 수는 decks.save_count (트리거가 저장할 때마다 +1, 복사본을 지워도 안 줄어듦 — 마이그레이션 20261206130000)
+//   예전 countSaves(복사본 개수 세기)는 지우면 줄어들고 매번 세야 해서 교체
+// 최근 7일 저장 수 = deck_save_events에서 7일 안의 줄 개수 (인기순 정렬용)
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+async function countWeeklySaves(deckIds: number[]): Promise<Map<number, number>> {
+  const weekly = new Map<number, number>();
+  if (deckIds.length === 0) return weekly; // 빈 배열로 .in()을 부르지 않게
+  const since = new Date(Date.now() - WEEK_MS).toISOString();
   const { data, error } = await getSupabase()
-    .from("decks")
-    .select("source_deck_id")
-    .in("source_deck_id", deckIds);
+    .from("deck_save_events")
+    .select("deck_id")
+    .in("deck_id", deckIds)
+    .gte("created_at", since); // (deck_id, created_at) 인덱스를 탐
   if (error) throwDatabaseError(error);
-  for (const r of data ?? []) {
-    if (r.source_deck_id === null) continue;
-    saves.set(r.source_deck_id, (saves.get(r.source_deck_id) ?? 0) + 1);
-  }
-  return saves;
+  for (const r of data ?? []) weekly.set(r.deck_id, (weekly.get(r.deck_id) ?? 0) + 1);
+  return weekly;
 }
 
 // 내 덱인지 확인하고 한 줄 가져오기 (수정 · 삭제 · 카드 보기/교체 전에 공통으로 씀)
@@ -167,7 +153,7 @@ export async function listPublicDecks(query: unknown) {
   const { data, error } = await req;
   if (error) throwDatabaseError(error);
   const rows = data ?? [];
-  const saves = await countSaves(rows.map((r) => r.id));
+  const weekly = sort === "popular" ? await countWeeklySaves(rows.map((r) => r.id)) : new Map<number, number>(); // 인기순일 때만 셈
 
   const list = rows.map((r) => {
     // 첫 카드 = 덱 안 position이 가장 작은 카드
@@ -178,7 +164,8 @@ export async function listPublicDecks(query: unknown) {
     return {
       deck: deckFromDatabase(r),
       owner: r.profiles ? publicProfileFromDatabase(r.profiles) : null, // ProfileData 아님! (이메일 등 노출 방지)
-      saves: saves.get(r.id) ?? 0, // 저장 수
+      saves: r.save_count, // 전체 저장 수 (지워도 안 줄어듦)
+      weeklySaves: weekly.get(r.id) ?? 0, // 최근 7일 저장 수 (인기순 정렬 기준)
       sampleSentence: first?.original ?? "", // 카드 위에 얹는 대표 문장
       coverVideoId: first?.video_id ?? null, // 표지가 없을 때 이 영상 썸네일을 보여 줌
     };
@@ -193,8 +180,10 @@ export async function listPublicDecks(query: unknown) {
       )
     : list;
 
-  // 인기순: 저장 수 많은 순. sort는 같은 값끼리 원래 순서(최근 수정순)를 유지함
-  if (sort === "popular") found.sort((a, b) => b.saves - a.saves);
+  // 인기순 (12/6 결정): 최근 7일 저장 수 → 같으면 전체 저장 수 → 같으면 원래 순서(최근 수정순, sort는 같은 값끼리 순서 유지)
+  //   이번 주 저장이 0인 덱이 많아도 전체 저장 수로 순서가 정해져서 빈 칸이 안 생김
+  if (sort === "popular")
+    found.sort((a, b) => b.weeklySaves - a.weeklySaves || b.saves - a.saves);
   return found;
 }
 
@@ -216,11 +205,10 @@ export async function getPublicDeck(idParam: string) {
     .flatMap((l) => (l.cards ? [l.cards] : []))
     .map(publicCardFromDatabase); // 공개해도 되는 칸만 (memo · 복습 상태 빠짐)
 
-  const saves = await countSaves([data.id]);
   return {
     deck: deckFromDatabase(data),
     owner: data.profiles ? publicProfileFromDatabase(data.profiles) : null,
-    saves: saves.get(data.id) ?? 0, // 공유 덱 화면 "N명이 저장"
+    saves: data.save_count, // 공유 덱 화면 "저장 N" (전체 저장 수, 12/6: save_count 칸)
     cards,
   };
 }
@@ -443,17 +431,20 @@ export async function setDeckCards(
   // 지우기 → 넣기 순서. 넣기가 실패하면 덱이 빈 채로 남지 않게, 지우기 전 연결을 기억해 뒀다가 되돌림
   const before = await db
     .from("deck_cards")
-    .select("card_id, position")
+    .select("card_id, position, added_at") // added_at: 다시 넣을 때 원래 넣은 시각 유지 (12/6, 장면 둘러보기 "최근" 기준)
     .eq("deck_id", deckId);
   if (before.error) throwDatabaseError(before.error);
 
   const del = await db.from("deck_cards").delete().eq("deck_id", deckId);
   if (del.error) throwDatabaseError(del.error);
   if (valid.length) {
+    const addedAt = new Map((before.data ?? []).map((l) => [l.card_id, l.added_at])); // 카드 id → 처음 넣은 시각
+    const now = new Date().toISOString();
     const rows = valid.map((card_id, i) => ({
       deck_id: deckId,
       card_id,
       position: i + 1,
+      added_at: addedAt.get(card_id) ?? now, // 원래 있던 카드는 그 시각, 새로 넣은 카드만 지금
     }));
     const ins = await db.from("deck_cards").insert(rows);
     if (ins.error) {

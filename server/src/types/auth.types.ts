@@ -15,6 +15,7 @@ declare global {
   namespace Express {
     interface Request {
       auth?: AppUser;
+      viewerId?: string; // optionalViewer를 통과한 공개 요청: 로그인했으면 그 사람 id, 손님이면 없음 (12/6)
     }
   }
 }

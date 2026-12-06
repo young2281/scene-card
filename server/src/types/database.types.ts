@@ -141,17 +141,20 @@ export type Database = {
       }
       deck_cards: {
         Row: {
+          added_at: string
           card_id: number
           deck_id: number
           position: number
         }
         ComputedFields: never
         Insert: {
+          added_at?: string
           card_id: number
           deck_id: number
           position?: number
         }
         Update: {
+          added_at?: string
           card_id?: number
           deck_id?: number
           position?: number
@@ -211,6 +214,7 @@ export type Database = {
           is_public: boolean
           is_saved: boolean
           owner_id: string
+          published_at: string | null
           save_count: number
           source_deck_id: number | null
           title: string
@@ -227,6 +231,7 @@ export type Database = {
           is_public?: boolean
           is_saved?: boolean
           owner_id: string
+          published_at?: string | null
           save_count?: number
           source_deck_id?: number | null
           title: string
@@ -242,6 +247,7 @@ export type Database = {
           is_public?: boolean
           is_saved?: boolean
           owner_id?: string
+          published_at?: string | null
           save_count?: number
           source_deck_id?: number | null
           title?: string
@@ -398,6 +404,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      explore_scenes: {
+        Args: {
+          p_at: string
+          p_category?: string
+          p_k?: number
+          p_limit?: number
+          p_offset?: number
+          p_seed: string
+          p_viewer?: string
+        }
+        Returns: {
+          card_id: number
+          deck_id: number
+          deck_title: string
+          end_seconds: number
+          original: string
+          owner_avatar: string
+          owner_name: string
+          start_seconds: number
+          video_id: string
+        }[]
+      }
       scenecard_create_card: {
         Args: {
           p_deck_id?: number

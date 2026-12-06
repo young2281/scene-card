@@ -31,6 +31,18 @@ export const isAuthenticated = asyncHandler(async (req, _res, next) => {
   req.auth = profileFromDatabase(result.data);
   next();
 });
+// 공개 화면용: 로그인은 선택 (12/6, 장면 둘러보기에서 "내 카드 빼기"용)
+// isAuthenticated와 달리 토큰이 없거나 틀려도 401을 내지 않고 손님으로 통과 → req.viewerId만 채움
+//   (프로필 조회 · 비활성 확인은 안 함: 공개 데이터라 "누가 보는지"만 알면 됨)
+export const optionalViewer = asyncHandler(async (req, _res, next) => {
+  const match = req.get("authorization")?.match(/^Bearer\s+(\S+)$/i);
+  if (match) {
+    const { data } = await getSupabase().auth.getUser(match[1]); // 에러면 data.user가 없음 → 손님
+    req.viewerId = data.user?.id;
+  }
+  next();
+});
+
 export const requireAdmin: RequestHandler = (req, _res, next) => {
   if (req.auth?.userType !== "admin")
     return next(new HttpError(403, "관리자 권한이 필요합니다."));
