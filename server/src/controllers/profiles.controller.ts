@@ -33,3 +33,21 @@ export const changeType = asyncHandler(async (req, res) => {
     data: { user: await service.changeUserType(req.params.userId, req.body) },
   });
 });
+
+// PUT /api/profiles/me/avatar
+// 클라이언트: fetch(url, { method: "PUT", headers: { "Content-Type": file.type }, body: file })
+// req.body = 이미지 Buffer (routes의 express.raw가 만듦). 이미지가 아니면 service의 imageFile이 415
+export const uploadAvatar = asyncHandler(async (req, res) => {
+  res.json({
+    success: true,
+    data: { user: await service.uploadAvatar(req.auth!.id, req.body) },
+  });
+});
+
+// DELETE /api/profiles/me/avatar → avatar = "" (사진 없음)
+export const removeAvatar = asyncHandler(async (req, res) => {
+  res.json({
+    success: true,
+    data: { user: await service.removeAvatar(req.auth!.id) },
+  });
+});

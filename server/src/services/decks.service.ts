@@ -44,6 +44,7 @@ import {
   imageFile,
   numericId,
   objectBody,
+  positiveInt,
   textField,
 } from "../utils/input";
 
@@ -53,14 +54,14 @@ import {
 // ═══════════════════════════════════════════
 
 // 카테고리: 깔끔하게 정해진 목록만 허용
+// 12/4 결정: 7개 → 5개로 묶음 (일상·여행 / 영화·드라마 / 회의·비즈니스 / 뉴스·교양 / 인터뷰·팟캐스트)
+//   travel → daily, interview · podcast → talk 로 옮김 (supabase/migrations/20261204090000_categories_five.sql)
 const CATEGORIES = [
-  "daily",
-  "news",
-  "business",
-  "travel",
-  "interview",
-  "podcast",
-  "movie",
+  "daily", // 일상·여행
+  "movie", // 영화·드라마
+  "business", // 회의·비즈니스
+  "news", // 뉴스·교양
+  "talk", // 인터뷰·팟캐스트
 ];
 
 function category(value: unknown): string {
@@ -296,6 +297,10 @@ export async function updateDeck(
   if (row.is_saved && input.isPublic === true)
     throw new HttpError(409, "저장한 덱은 공개할 수 없습니다.");
   if (b.category !== undefined) input.category = category(b.category);
+  // 공개 덱은 주제가 꼭 있어야 함 (12/4 결정): 둘러보기 주제 필터에 안 잡히는 공유 덱이 생기지 않게
+  //   공개로 바꿀 때 · 공개 중에 주제를 비울 때 둘 다 막음
+  if ((input.isPublic ?? row.is_public) && !(input.category ?? row.category))
+    throw new HttpError(400, "공개하려면 주제를 골라 주세요.");
   // coverUrl은 여기서 안 받음 → 표지는 /:id/cover 라우트로만
   if (Object.keys(input).length === 0)
     throw new HttpError(400, "수정할 값을 하나 이상 보내세요.");
@@ -590,6 +595,85 @@ export async function saveDeck(
     .single();
   if (fresh.error) throwDatabaseError(fresh.error);
   return deckFromDatabase(fresh.data!);
+}
+
+// ── 9-1) 공유 덱 카드 한 장만 내 카드로 복사 (POST /api/decks/public/:id/cards/:cardId/copy) ──
+// 공유 덱 화면 카드별 ＋ 버튼. body { deckId?: number } → 그 내 덱 맨 끝에 넣음, 없으면 "정리 안 된 카드"
+// 덱 전체 저장과 같은 복사 방식: source_card_id로 원본 표시, 메모는 안 가져옴, 복습 상태는 0부터
+export async function copyPublicCard(
+  ownerId: string,
+  deckIdParam: string,
+  cardIdParam: string,
+  body: unknown,
+): Promise<CardData> {
+  const source = await getPublicDeck(deckIdParam); // 공개 원본이 아니면 404
+  if (source.deck.ownerId === ownerId)
+    throw new HttpError(409, "내가 만든 덱의 카드는 복사할 수 없습니다.");
+  const cardId = numericId(cardIdParam);
+  const card = source.cards.find((c) => c.id === cardId);
+  if (!card) throw new HttpError(404, "카드를 찾을 수 없습니다."); // 이 덱에 없는 카드
+
+  const { deckId } = objectBody(body ?? {}); // body 없이 보내도 됨
+  const targetId =
+    deckId === undefined || deckId === null ? null : positiveInt(deckId, "deckId");
+  if (targetId !== null) await getMyDeckRow(ownerId, targetId); // 내 덱이 아니면 404
+
+  const db = getSupabase();
+  // 같은 카드를 두 번 복사하면 409 (덱 전체를 저장해서 이미 있는 경우도 포함)
+  const dup = await db
+    .from("cards")
+    .select("id")
+    .eq("owner_id", ownerId)
+    .eq("source_card_id", card.id)
+    .limit(1);
+  if (dup.error) throwDatabaseError(dup.error);
+  if (dup.data.length) throw new HttpError(409, "이미 내 카드에 있어요.");
+
+  const ins = await db
+    .from("cards")
+    .insert({
+      owner_id: ownerId,
+      source_card_id: card.id,
+      video_id: card.videoId,
+      original: card.original,
+      translation: card.translation,
+      memo: "",
+      start_seconds: card.startSeconds,
+      end_seconds: card.endSeconds,
+    })
+    .select("*")
+    .single();
+  if (ins.error) throwDatabaseError(ins.error);
+  const created = ins.data!;
+
+  if (targetId !== null) {
+    try {
+      // 덱 맨 끝 = 지금 가장 큰 position + 1
+      const last = await db
+        .from("deck_cards")
+        .select("position")
+        .eq("deck_id", targetId)
+        .order("position", { ascending: false })
+        .limit(1);
+      if (last.error) throwDatabaseError(last.error);
+      const position = (last.data?.[0]?.position ?? 0) + 1;
+      const link = await db
+        .from("deck_cards")
+        .insert({ deck_id: targetId, card_id: created.id, position });
+      if (link.error) throwDatabaseError(link.error);
+      const upd = await db
+        .from("decks")
+        .update({ updated_at: new Date().toISOString() }) // "최근 수정순"에 반영
+        .eq("id", targetId)
+        .eq("owner_id", ownerId);
+      if (upd.error) throwDatabaseError(upd.error);
+    } catch (err) {
+      // 덱에 못 넣었으면 방금 만든 카드도 지움 → 반쯤 된 복사가 안 남음
+      await db.from("cards").delete().eq("id", created.id).eq("owner_id", ownerId);
+      throw err;
+    }
+  }
+  return cardFromDatabase(created);
 }
 
 // ── 10) 표지 올리기/바꾸기 (PUT /api/decks/:id/cover) ──

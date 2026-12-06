@@ -16,7 +16,7 @@
 //   - 참고: 앱 "화면" 주소(localhost:5173/profile)는 클라이언트 React 라우터가 정하는 별개의 것
 //     여기는 서버 "API" 주소(localhost:4000/api/...). 약속 목록 = 문서의 "만들 API 목록" 표
 
-import { Router } from "express";
+import express, { Router } from "express"; // express.raw(사진 업로드)를 쓰려고 express도 가져옴
 import { isAuthenticated, requireAdmin } from "../middleware/auth.middleware";
 import * as controller from "../controllers/profiles.controller";
 
@@ -39,6 +39,15 @@ router.get("/me/stats", controller.getMyStats);
 //   PATCH = "보낸 칸만 수정"       → UpdateProfileInput이 Partial(전부 선택)이라 PATCH가 뜻에 맞음
 //   클라이언트도 fetch(..., { method: "PATCH" })로 맞춰야 함
 router.patch("/me", controller.updateMe);
+
+// 내 프로필 사진: body가 JSON이 아니라 이미지 파일 자체(바이트). 덱 표지와 같은 방식
+// express.raw: Content-Type이 아래 셋 중 하나일 때만 body를 Buffer로 만듦. 2MB 넘으면 413
+const imageBody = express.raw({
+  type: ["image/jpeg", "image/png", "image/webp"],
+  limit: "2mb",
+});
+router.put("/me/avatar", imageBody, controller.uploadAvatar); // 사진 올리기 · 바꾸기
+router.delete("/me/avatar", controller.removeAvatar); // 사진 지우기 (avatar = "")
 
 // 내 계정 비활성화 (탈퇴 = is_active false, 데이터는 남김)
 router.delete("/me", controller.deactivate);

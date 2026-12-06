@@ -22,6 +22,8 @@ router.get("/:id/cards", controller.listDeckCards);
 // PUT: 덱의 카드 목록 전체를 보낸 배열로 교체
 router.put("/:id/cards", controller.setDeckCards);
 router.post("/:id/save", controller.saveDeck);
+// 공유 덱 카드 한 장 복사 (주소는 /public/…이지만 로그인 필요라 이 아래에 둠. 위 GET /public/:id와 메서드가 달라 안 겹침)
+router.post("/public/:id/cards/:cardId/copy", controller.copyPublicCard);
 
 // 표지 이미지: body가 JSON이 아니라 이미지 파일 자체(바이트)
 // express.raw: Content-Type이 아래 셋 중 하나일 때만 body를 Buffer로 만들어 req.body에 넣음

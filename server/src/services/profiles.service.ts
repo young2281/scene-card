@@ -2,6 +2,7 @@
 // 앱이 보낸 값(body)을 검사해서 types 에서 정의한 타입으로 model 이용해서 변환
 // getSupabase()로 DB에 접근해서 patch, select, delete
 
+import { randomUUID } from "node:crypto";
 import { getSupabase, throwDatabaseError } from "../config/supabase";
 import { profileFromDatabase, profileToUpdate } from "../models/profile.model";
 import type { AppUser } from "../types/auth.types";
@@ -20,7 +21,13 @@ import {
   heatmapStartKey,
 } from "../utils/stats";
 import HttpError from "../utils/httpError";
-import { intInRange, objectBody, textField, uuid } from "../utils/input";
+import {
+  imageFile,
+  intInRange,
+  objectBody,
+  textField,
+  uuid,
+} from "../utils/input";
 
 // ──  내 프로필 수정 (PATCH /me) ──
 // body는 unknown: 클라이언트가 무엇을 보냈는지 아직 모름 → 검사해서 UpdateProfileInput으로 만듦
@@ -144,4 +151,79 @@ export async function getMyStats(user: AppUser): Promise<ProfileStatsData> {
     heatmap: buildHeatmap(countByDay, todayKey),
     week: buildWeek(countByDay, todayKey),
   };
+}
+
+// ── 프로필 사진 (Storage) ──
+// 대시보드에서 만든 버킷 이름과 똑같이 (Public · 2MB · jpeg/png/webp)
+// public이라 주소만 알면 열림 → 파일 이름에 랜덤값을 섞어 주소를 추측할 수 없게 함
+const AVATAR_BUCKET = "Avatar";
+
+// 공개 주소 만들기 (DB avatar에 저장하는 값)
+function avatarPublicUrl(path: string): string {
+  return getSupabase().storage.from(AVATAR_BUCKET).getPublicUrl(path).data
+    .publicUrl;
+}
+
+// 공개 주소 → Storage 안 파일 위치 (지울 때 필요)
+// 우리 버킷 주소가 아니면(직접 넣은 외부 URL, 소셜 로그인 사진 등) null → 안 지움
+function avatarPathFromUrl(url: string | null): string | null {
+  if (!url) return null;
+  const prefix = avatarPublicUrl(""); // ".../object/public/<버킷>/" 까지
+  if (!url.startsWith(prefix)) return null;
+  return decodeURIComponent(url.slice(prefix.length).split("?")[0]);
+}
+
+// 지금 저장된 사진 주소 (바꾸거나 지울 때 옛 파일을 찾으려고)
+async function currentAvatar(userId: string): Promise<string | null> {
+  const { data, error } = await getSupabase()
+    .from("profiles")
+    .select("avatar")
+    .eq("id", userId)
+    .single();
+  if (error) throwDatabaseError(error);
+  return data!.avatar;
+}
+
+// ── 사진 올리기 · 바꾸기 (PUT /api/profiles/me/avatar) ──
+// body = 이미지 Buffer (routes의 express.raw가 Content-Type이 이미지일 때만 Buffer로 만듦)
+export async function uploadAvatar(
+  userId: string,
+  body: unknown,
+): Promise<ProfileData> {
+  const type = imageFile(body); // 진짜 jpeg/png/webp인지 검사 (utils/input). 아니면 415
+  const oldUrl = await currentAvatar(userId);
+
+  const db = getSupabase();
+  const path = `${userId}-${randomUUID()}`; // 올릴 때마다 새 이름 → 브라우저가 옛 사진(캐시)을 보여 줄 일 없음
+  const up = await db.storage
+    .from(AVATAR_BUCKET)
+    .upload(path, body as Buffer, { contentType: type });
+  if (up.error) {
+    console.error("[avatar upload failed]", up.error);
+    throw new HttpError(500, "사진 업로드에 실패했습니다.");
+  }
+
+  const user = await updateMe(userId, { avatar: avatarPublicUrl(path) }); // 저장은 기존 updateMe로
+
+  // 예전 사진 파일 지우기. 실패해도 새 사진은 이미 저장됐으니 로그만
+  const oldPath = avatarPathFromUrl(oldUrl);
+  if (oldPath) {
+    const rm = await db.storage.from(AVATAR_BUCKET).remove([oldPath]);
+    if (rm.error) console.error("[old avatar remove failed]", rm.error);
+  }
+  return user;
+}
+
+// ── 사진 지우기 (DELETE /api/profiles/me/avatar) ──
+// 지운 뒤 avatar = "" → 클라이언트는 기본 아이콘을 보여 줌
+export async function removeAvatar(userId: string): Promise<ProfileData> {
+  const oldPath = avatarPathFromUrl(await currentAvatar(userId));
+  if (oldPath) {
+    const rm = await getSupabase().storage.from(AVATAR_BUCKET).remove([oldPath]);
+    if (rm.error) {
+      console.error("[avatar remove failed]", rm.error);
+      throw new HttpError(500, "사진 삭제에 실패했습니다.");
+    }
+  }
+  return updateMe(userId, { avatar: "" });
 }

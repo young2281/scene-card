@@ -69,6 +69,18 @@ export const saveDeck = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: { deck } });
 });
 
+// POST /api/decks/public/:id/cards/:cardId/copy  body { deckId?: number }
+// 공유 덱 카드 한 장을 내 카드로 복사 (deckId가 있으면 그 내 덱 맨 끝에)
+export const copyPublicCard = asyncHandler(async (req, res) => {
+  const card = await service.copyPublicCard(
+    req.auth!.id,
+    req.params.id,
+    req.params.cardId,
+    req.body,
+  );
+  res.status(201).json({ success: true, data: { card } });
+});
+
 // PUT /api/decks/:id/cover
 // 클라이언트: fetch(url, { method: "PUT", headers: { "Content-Type": file.type }, body: file })
 // req.body = 이미지 Buffer (routes의 express.raw가 만듦). 이미지가 아니면 service의 imageFile이 415
