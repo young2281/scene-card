@@ -23,6 +23,7 @@ import type { AppUser } from "../types/auth.types";
 import type {
   CardData,
   CreateCardInput,
+  PhraseData,
   ReviewCardData,
   ReviewResult,
   UpdateCardInput,
@@ -75,7 +76,7 @@ function checkRange(startSeconds: number, endSeconds: number) {
 export async function listMyCards(ownerId: string): Promise<CardData[]> {
   const { data, error } = await getSupabase()
     .from("cards")
-    .select("*")
+    .select("*, card_phrases(text, occurrence)") // 12/7: 칠한 표현도 같은 요청 한 번에 (join, 추가 요청 X)
     .eq("owner_id", ownerId)
     .order("created_at", { ascending: false }); // 최근 저장순 (12/2 결정)
   if (error) throwDatabaseError(error);
@@ -108,7 +109,7 @@ export async function listReviewQueue(user: AppUser): Promise<ReviewCardData[]> 
   // ② 복습할 때가 된 카드: 새 카드 OR 복습 시각이 지난 카드
   const { data, error } = await db
     .from("cards")
-    .select("*")
+    .select("*, card_phrases(text, occurrence)") // 12/7: 복습 화면에도 형광펜 (같은 요청 안 join)
     .eq("owner_id", user.id)
     .or(`next_review_at.is.null,next_review_at.lte.${now.toISOString()}`);
   if (error) throwDatabaseError(error);
@@ -128,7 +129,7 @@ export async function listReviewQueue(user: AppUser): Promise<ReviewCardData[]> 
 }
 
 // ── 3) 카드 저장 (익스텐션 "저장" 버튼) ──
-// body: { videoId, original, translation?, memo?, startSeconds?, endSeconds, deckId? }
+// body: { videoId, original, translation?, memo?, startSeconds?, endSeconds, deckId?, phrases? }
 export async function createCard(
   ownerId: string,
   body: unknown,
@@ -145,8 +146,10 @@ export async function createCard(
       b.deckId === undefined || b.deckId === null
         ? null
         : positiveInt(b.deckId, "deckId"),
+    phrases: [], // 아래에서 original 기준으로 검사해서 채움
   };
   checkRange(input.startSeconds, input.endSeconds);
+  input.phrases = phrasesField(b.phrases, input.original); // 12/7 형광펜 (없으면 []) · 틀리면 400, 아무것도 안 저장
 
   // 같은 장면(같은 videoId + 같은 구간)을 또 저장해도 막지 않음 → 카드가 하나 더 생김 (12/2 결정)
 
@@ -163,10 +166,52 @@ export async function createCard(
     p_start_seconds: input.startSeconds,
     p_end_seconds: input.endSeconds,
     ...(input.deckId !== null ? { p_deck_id: input.deckId } : {}), // 없으면 안 보냄 → DB 기본값 null
+    // 12/7: 칠한 표현도 같은 트랜잭션에서 저장 (한 번 호출). Json 칸이라 평범한 객체로 바꿔서 넘김
+    ...(input.phrases.length
+      ? { p_phrases: input.phrases.map((p) => ({ text: p.text, occurrence: p.occurrence })) }
+      : {}),
   });
   if (error) throwDatabaseError(error);
   const card = data![0]; // setof라 배열로 옴 → 첫 줄
-  return cardFromDatabase(card);
+
+  return { ...cardFromDatabase(card), phrases: input.phrases }; // 12/7: 방금 저장한 표현을 바로 붙임 (다시 읽지 않음)
+}
+
+// 형광펜 칠한 표현 검사 (12/7): [{ text, occurrence? }]
+//   위치가 아니라 표현 글자 그대로 저장 → 보여 줄 때 문장에서 다시 찾음 (문장을 고쳐도 안 틀어짐)
+//   ① 최대 30개 ② 공백 정리 · 1~200자 ③ 문장(original)에서 실제로 찾아지는지 (대소문자 무시, occurrence번째)
+//   ④ 같은 표현 · 같은 occurrence는 한 번만 (DB unique와 같은 기준) → 못 찾으면 400
+const MAX_PHRASES = 30;
+function phrasesField(value: unknown, original: string): PhraseData[] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.length > MAX_PHRASES)
+    throw new HttpError(400, `'phrases'는 ${MAX_PHRASES}개 이하 배열이어야 합니다.`);
+  const lower = original.toLowerCase();
+  const seen = new Set<string>();
+  const out: PhraseData[] = [];
+  for (const v of value) {
+    const o = objectBody(v);
+    const text = textField(o.text, "phrases.text", true, 200).replace(/\s+/g, " ").trim();
+    const occurrence = o.occurrence === undefined ? 0 : Number(o.occurrence);
+    if (!text || !Number.isInteger(occurrence) || occurrence < 0)
+      throw new HttpError(400, "'phrases' 값이 올바르지 않습니다.");
+    if (nthIndexOf(lower, text.toLowerCase(), occurrence) < 0)
+      throw new HttpError(400, `'${text}'를 문장에서 찾을 수 없습니다.`);
+    const key = `${text.toLowerCase()}#${occurrence}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ text, occurrence });
+  }
+  return out;
+}
+// 문장에서 n번째(0부터) 나오는 자리, 없으면 -1 (겹치지 않게 셈)
+function nthIndexOf(haystack: string, needle: string, n: number): number {
+  let at = -1;
+  for (let i = 0; i <= n; i++) {
+    at = haystack.indexOf(needle, at < 0 ? 0 : at + needle.length);
+    if (at < 0) return -1;
+  }
+  return at;
 }
 
 // ── 4) 카드 수정 (보낸 칸만) ──

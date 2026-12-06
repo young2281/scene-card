@@ -39,6 +39,52 @@ export type Database = {
   }
   public: {
     Tables: {
+      card_phrases: {
+        Row: {
+          card_id: number
+          created_at: string
+          id: number
+          meaning: string
+          occurrence: number
+          owner_id: string
+          text: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: number
+          created_at?: string
+          id?: never
+          meaning?: string
+          occurrence?: number
+          owner_id: string
+          text: string
+        }
+        Update: {
+          card_id?: number
+          created_at?: string
+          id?: never
+          meaning?: string
+          occurrence?: number
+          owner_id?: string
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_phrases_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_phrases_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       card_save_events: {
         Row: {
           card_id: number
@@ -433,6 +479,7 @@ export type Database = {
           p_memo: string
           p_original: string
           p_owner_id: string
+          p_phrases?: Json
           p_start_seconds: number
           p_translation: string
           p_video_id: string

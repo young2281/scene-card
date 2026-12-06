@@ -380,7 +380,7 @@ export async function listDeckCards(
   await getMyDeckRow(ownerId, deckId);
   const { data, error } = await getSupabase()
     .from("deck_cards")
-    .select("position, cards(*)")
+    .select("position, cards(*, card_phrases(text, occurrence))") // 12/7: 덱 학습에도 형광펜 (같은 요청 안 join)
     .eq("deck_id", deckId)
     .order("position", { ascending: true }); // 덱 안 순서대로
   if (error) throwDatabaseError(error);

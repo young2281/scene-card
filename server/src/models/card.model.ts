@@ -13,11 +13,16 @@ import type {
   CreateCardInput,
   PublicCardData,
   UpdateCardInput,
+  PhraseData,
 } from "../types/card.types";
 
 // 1) DB → 앱: service가 조회 결과를 앱에 보내기 직전에 부름
 //    예) return cardFromDatabase(data);   목록이면 data.map(cardFromDatabase)
-export function cardFromDatabase(row: Tables<"cards">): CardData {
+// row.card_phrases: 내 카드 목록처럼 select("*, card_phrases(text, occurrence)")로 같이 가져온 경우만 있음 (12/7)
+//   (두 번째 인자를 두지 않음: data.map(cardFromDatabase)가 index를 두 번째로 넘겨서 섞일 수 있음)
+export function cardFromDatabase(
+  row: Tables<"cards"> & { card_phrases?: PhraseData[] },
+): CardData {
   return {
     id: row.id,
     sourceCardId: row.source_card_id,
@@ -33,6 +38,7 @@ export function cardFromDatabase(row: Tables<"cards">): CardData {
     lastReviewedAt: row.last_reviewed_at, // null = 한 번도 복습 안 함
     nextReviewAt: row.next_review_at, // null = 새 카드
     createdAt: row.created_at,
+    phrases: (row.card_phrases ?? []).map((p) => ({ text: p.text, occurrence: p.occurrence })), // 12/7 (없으면 [])
     // owner_id는 안 옮김: 카드는 항상 "내 카드"만 내려줌
   };
 }

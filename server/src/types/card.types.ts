@@ -21,6 +21,7 @@ export interface CardData {
   lastReviewedAt: string | null; // null = 한 번도 복습 안 함
   nextReviewAt: string | null; // null = 새 카드 (바로 복습 대상)
   createdAt: string; // "오늘 저장한 카드" 표시에 씀 (EnglishCard LibraryPage)
+  phrases: PhraseData[]; // 12/7 형광펜으로 칠한 표현 (내 카드 목록 · 저장 응답에만 채움, 다른 곳은 [])
   // ownerId는 뻬: 카드는 항상 "내 카드"만 내려주니까 필요 없음
 }
 
@@ -41,6 +42,13 @@ export interface ReviewCardData extends CardData {
 
 // 3) 카드 저장: 검사(utils/input.ts)를 통과한 값 (익스텐션이 보냄)
 //    id · ownerId · 복습 상태는 앱이 정하는 값이 아니라서 없음
+// 12/7 형광펜: 칠한 표현 (위치가 아니라 글자 그대로 → 문장을 고쳐도 안 틀어짐, 보여 줄 때 문장에서 다시 찾음)
+//   occurrence: 같은 표현이 문장에 여러 번 나오면 몇 번째인지 (0부터, 대소문자 무시)
+export interface PhraseData {
+  text: string;
+  occurrence: number;
+}
+
 export interface CreateCardInput {
   videoId: string; // 필수: videoId() 검사
   original: string; // 필수: textField(…, true)
@@ -50,6 +58,7 @@ export interface CreateCardInput {
   endSeconds: number; // 필수: 없으면 seconds()가 400 (12/1 결정) + "시작보다 뒤인지"는 service에서
   deckId: number | null; // 저장하면서 바로 넣을 내 덱 (null = 정리 안 된 카드)
   //                           ↑ cards 테이블 칸이 아니라 deck_cards에 들어감
+  phrases: PhraseData[]; // 12/7 형광펜 (없으면 []) → card_phrases 표
 }
 
 // 4) 카드 수정: 바꿀 칸만 옴
