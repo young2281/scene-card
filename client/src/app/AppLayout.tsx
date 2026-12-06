@@ -1,7 +1,7 @@
 // app/AppLayout.tsx — Layout에 들어갈 Nav를 데이터와 함께 만들어 넘김
 // components는 features를 import 못 해서, 여러 기능(auth · profile · decks)을 엮는 일은 app에서 함
 import type { ReactNode } from "react";
-import { useLocation, useSearchParams } from "react-router";
+import { ScrollRestoration, useLocation, useSearchParams } from "react-router";
 import { Layout } from "../components/Layout";
 import { Nav } from "../components/Nav";
 import { useAuth } from "../features/auth/useAuth";
@@ -21,7 +21,13 @@ export function AppLayout() {
   const query = pathname === "/browse" ? (params.get("q") ?? "") : ""; // 검색창에 채울 지금 검색어
   const search = <SearchBox key={query} initial={query} active={onBrowse} />; // key: 검색어가 바뀌면 검색창을 새로 만듦
 
-  return <Layout nav={session ? <LoggedInNav search={search} section={section} /> : <Nav loggedIn={false} search={search} section={section} />} />;
+  return (
+    <>
+      {/* 12/6: 뒤로 가기면 그 화면 스크롤 위치 복원 (장면 둘러보기에서 덱 보고 돌아올 때), 새 화면이면 맨 위부터 */}
+      <ScrollRestoration />
+      <Layout nav={session ? <LoggedInNav search={search} section={section} /> : <Nav loggedIn={false} search={search} section={section} />} />
+    </>
+  );
 }
 
 // 로그인했을 때만 그려짐 → 로그아웃 상태에서 내 정보 · 통계를 요청하지 않음 (401 안 남)

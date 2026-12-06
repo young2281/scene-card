@@ -1,6 +1,7 @@
 // components/ThumbPlayer/ThumbPlayer.tsx — 썸네일 칸 안에서 장면 구간(start~end 초)을 소리와 함께 재생
 // 데이터를 모름 → 공용 components. 저장소 · 덱 · 복습 화면이 CardRow의 media 자리 등에 넣어 씀
 // ▶를 누른 직후에 만들어져야 브라우저가 소리 나는 자동 재생을 허락함
+// muted: 무음으로 재생 (12/6: 마우스만 올린 hover 재생은 브라우저가 소리를 막아서). 바꾸면 플레이어를 새로 안 만들고 소리만 켜고 끔
 // 부모(썸네일 칸)는 position: relative 여야 하고, 이 컴포넌트는 그 칸을 가득 채움
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LOAD_FAILED, hideCaptions, loadYouTubeApi, playbackErrorMessage, type YTPlayer } from "../../lib/youtube";
@@ -17,9 +18,10 @@ type Props = {
   end: number; // 끝 초
   onEnd: () => void; // 구간이 끝났을 때 (썸네일로 되돌릴 때)
   onError: (message: string) => void; // 재생할 수 없을 때. 사람이 읽는 사유가 옴
+  muted?: boolean; // 기본 false (소리 있음)
 };
 
-export function ThumbPlayer({ videoId, start, end, onEnd, onError }: Props) {
+export function ThumbPlayer({ videoId, start, end, onEnd, onError, muted = false }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);
@@ -29,6 +31,21 @@ export function ThumbPlayer({ videoId, start, end, onEnd, onError }: Props) {
   useEffect(() => {
     callbacks.current = { onEnd, onError };
   });
+  const mutedRef = useRef(muted); // 플레이어를 만들 때의 값 (muted가 바뀌어도 새로 만들지 않게 ref로)
+  const playerRef = useRef<YTPlayer | null>(null); // 준비된 플레이어 (소리 켜고 끄기용)
+
+  // muted가 바뀌면 지금 플레이어 소리만 켜고 끔
+  useEffect(() => {
+    mutedRef.current = muted;
+    const p = playerRef.current;
+    if (!p) return;
+    try {
+      if (muted) p.mute();
+      else p.unMute();
+    } catch {
+      /* 이미 정리됐으면 무시 */
+    }
+  }, [muted]);
 
   // 칸 너비에 맞춰 축소 비율을 정함. 칸 크기가 바뀌면 다시 계산함
   useLayoutEffect(() => {
@@ -83,10 +100,14 @@ export function ThumbPlayer({ videoId, start, end, onEnd, onError }: Props) {
             rel: 0,
             playsinline: 1, // 폰에서 전체 화면으로 안 바뀜
             cc_load_policy: 0, // 자막 기본으로 안 띄움 (정답 스포 방지)
+            mute: mutedRef.current ? 1 : 0, // 무음으로 시작 (hover 재생)
           },
           events: {
             onReady: (e) => {
               settled = true;
+              playerRef.current = e.target;
+              if (mutedRef.current) e.target.mute(); // 준비되는 사이에 바뀐 값도 반영
+              else e.target.unMute();
               hideCaptions(e.target); // 자막 끄기
               e.target.playVideo();
             },
@@ -102,6 +123,7 @@ export function ThumbPlayer({ videoId, start, end, onEnd, onError }: Props) {
 
     return () => {
       dead = true;
+      playerRef.current = null;
       window.clearTimeout(timeout);
       window.clearTimeout(endTimer);
       try {

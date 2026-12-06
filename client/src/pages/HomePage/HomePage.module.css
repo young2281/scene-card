@@ -420,3 +420,34 @@
 .chipAdded {
   border-color: var(--accent-border);
 }
+
+/* ===== 장면 둘러보기 ＋/✓ (썸네일 오른쪽 아래, 12/6) ===== */
+.sceneAdd,
+.sceneAdded {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 16px;
+  box-shadow: 0 1px 4px rgba(20, 24, 32, 0.16); /* 영상 위에서도 보이게 얕게 */
+}
+
+.sceneAdd {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-2);
+}
+
+.sceneAdd:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: #000;
+}
+
+.sceneAdded {
+  background: var(--accent);
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+}

@@ -5,6 +5,8 @@
 export interface YTPlayer {
   playVideo(): void;
   destroy(): void;
+  mute(): void; // 소리 끄기 (12/6: 장면 둘러보기 hover 재생은 무음으로 시작)
+  unMute(): void;
   unloadModule?(name: string): void; // 공식 문서엔 없지만 동작함: "captions" · "cc"를 내리면 자막이 꺼짐
 }
 

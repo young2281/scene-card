@@ -1,9 +1,18 @@
-// pages/HomePage/HomePage.tsx — / 대시보드. 오늘 복습 · 연속 학습 · 인기 덱 · 내 덱 · 추천 주제
+// pages/HomePage/HomePage.tsx — / 대시보드. 오늘 복습 · 연속 학습 · 인기 덱 · 내 덱 · 추천 주제 · 장면 둘러보기(12/6, 맨 아래 무한 스크롤)
 // 로그인 없이도 열림: 그땐 위쪽이 서비스 소개로 바뀌고 "내 덱"은 숨김 (로그인 버튼은 Nav 오른쪽 위 하나만)
-// 여러 기능을 모아 보여 줌: profile(통계) · cards(복습할 카드 수) · decks(내 덱 · 공유 덱)
-import { useMemo, useState } from "react";
+// 여러 기능을 모아 보여 줌: profile(통계) · cards(복습할 카드 수 · ✓) · decks(내 덱 · 공유 덱 · 담기 모달) · explore(장면)
+import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate } from "react-router";
 import { Loading } from "../../components/Loading";
+import { PlusIcon } from "../../components/Icons";
+import { Toast } from "../../components/Toast";
+import { LoginPrompt } from "../../features/auth/components/LoginPrompt/LoginPrompt";
+import { useCopiedCardIds } from "../../features/cards/hooks/useCopiedCardIds";
+import { cardKeys } from "../../features/cards/queryKeys";
+import { CopyCardModal } from "../../features/decks/components/CopyCardModal";
+import { SceneGrid } from "../../features/explore/components/SceneGrid";
+import type { SceneItem } from "../../features/explore/types";
 import { isOnboarded } from "../../features/auth/onboarding";
 import { SubNav } from "../../components/Layout";
 import { Segmented } from "../../components/Segmented";
@@ -36,6 +45,19 @@ export function HomePage() {
   const myDecks = useDecks(loggedIn);
   const publicDecks = usePublicDecks(); // 저장 많은 순으로 한 번 받아 와서 주제 필터는 화면에서 거름
   const [category, setCategory] = useState<Category | "all">("all");
+
+  // 장면 둘러보기: ＋ 담기 · ✓ (12/6)
+  const qc = useQueryClient();
+  const copiedIds = useCopiedCardIds(loggedIn); // 이미 내 카드에 담은 원본 카드 id (로그아웃이면 요청 안 함)
+  const [copied, setCopied] = useState<Set<number>>(new Set()); // 방금 담은 카드 (내 카드 다시 받기 전 바로 ✓)
+  const [copyFor, setCopyFor] = useState<SceneItem | null>(null); // 담기 모달
+  const [askLogin, setAskLogin] = useState<string | null>(null); // 로그인 안내 모달
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 4000); // 알림은 4초 뒤 사라짐
+    return () => window.clearTimeout(t);
+  }, [toast]);
 
   // 복습할 카드 id 모음 (덱마다 "복습할 카드 N장" 셀 때 씀)
   const dueIds = useMemo(() => {
@@ -70,7 +92,7 @@ export function HomePage() {
   );
 
   const all = publicDecks.data ?? [];
-  const popular = all.filter((d) => category === "all" || d.deck.category === category).slice(0, 4);
+  const popular = all.filter((d) => category === "all" || d.deck.category === category).slice(0, 20); // 12/6: 4 → 20개 (서버가 최근 7일 저장 순 → 전체 저장 수 순으로 정렬해 줌)
   const topics = TOPICS.map((t) => ({ ...t, decks: all.filter((d) => d.deck.category === t.category).slice(0, 4) })).filter(
     (t) => t.decks.length > 0 && (category === "all" || t.category === category),
   );
@@ -154,12 +176,12 @@ export function HomePage() {
         /> {/* 내 저장소 덱 종류와 같은 공용 알약 토글 (12/6) */}
       </SubNav>
 
-      {/* 이번 주 인기 카드 */}
+      {/* 이번 주 인기 덱 */}
       <section className={styles.panel}>
         <div className={styles.sectionHead}>
           <div className={styles.sectionTitleRow}>
-            <h2 className={styles.sectionTitle}>이번 주 인기 카드</h2>
-            <span className={styles.sectionSub}>많이 저장된 순 · 저장 없이 바로 들어볼 수 있어요</span>
+            <h2 className={styles.sectionTitle}>이번 주 인기 덱</h2>
+            <span className={styles.sectionSub}>최근 7일 많이 저장된 순 · 저장 없이 바로 들어볼 수 있어요</span>
           </div>
         </div>
         {publicDecks.isPending && <Loading variant="inline" label="인기 덱을 불러오는 중…" />}
@@ -215,6 +237,54 @@ export function HomePage() {
           </div>
         </section>
       ))}
+
+      {/* 장면 둘러보기 (12/6): 공개 카드를 최신 · 인기 쪽으로 기운 랜덤 순서로, 바닥까지 무한 스크롤 */}
+      <section className={styles.panel}>
+        <div className={styles.sectionHead}>
+          <div className={styles.sectionTitleRow}>
+            <h2 className={styles.sectionTitle}>장면 둘러보기</h2>
+            <span className={styles.sectionSub}>마우스를 올리면 재생 · ＋로 한 장씩 담기</span>
+          </div>
+        </div>
+        <SceneGrid
+          category={category === "all" ? "" : category} // 위 주제 필터를 같이 씀
+          viewer={session?.user.id ?? null}
+          linkState={{ backTo: "/", backLabel: "홈" }}
+          action={(s) =>
+            copiedIds.has(s.cardId) || copied.has(s.cardId) ? (
+              <span className={styles.sceneAdded} title="이미 내 카드에 있어요" aria-label="이미 내 카드에 있어요">
+                ✓
+              </span>
+            ) : (
+              <button
+                type="button"
+                className={styles.sceneAdd}
+                onClick={() => (loggedIn ? setCopyFor(s) : setAskLogin("이 장면을 내 덱에 담으려면 로그인이 필요해요."))}
+                aria-label={`내 덱에 담기 · ${s.original}`}
+                title="이 장면 담기"
+              >
+                <PlusIcon size={16} />
+              </button>
+            )
+          }
+        />
+      </section>
+
+      {askLogin && <LoginPrompt message={askLogin} onClose={() => setAskLogin(null)} />}
+      {copyFor && (
+        <CopyCardModal
+          publicDeckId={copyFor.deckId}
+          card={{ id: copyFor.cardId, original: copyFor.original }}
+          placeholder={copyFor.deckTitle}
+          afterCopy={() => qc.invalidateQueries({ queryKey: cardKeys.all })} // 내 카드가 늘어남 → ✓도 여기서 계산됨
+          onClose={() => setCopyFor(null)}
+          onDone={({ copied: ok, message }) => {
+            if (ok) setCopied((c) => new Set(c).add(copyFor.cardId));
+            setToast(message);
+          }}
+        />
+      )}
+      {toast && <Toast text={toast} onClose={() => setToast(null)} />}
     </div>
   );
 }
@@ -223,7 +293,7 @@ export function HomePage() {
 function MyDeckTile({ item, due }: { item: MyDeckItem; due: number }) {
   const { deck } = item;
   return (
-    <Link to={`/decks/${deck.id}`} className={styles.tile} aria-label={`${deck.title} 덱 열기`}>
+    <Link to={`/my/decks/${deck.id}`} className={styles.tile} aria-label={`${deck.title} 덱 열기`}> {/* 12/6: 내 덱 상세(공유 덱과 같은 화면)로 */}
       <div className={styles.cover} style={{ background: coverBackground(deck.coverUrl, item.coverVideoId) }}>
         <span className={styles.coverBadge}>카드 {deck.cardCount}</span>
         <span className={due ? `${styles.dueChip} ${styles.dueOn}` : styles.dueChip}>
