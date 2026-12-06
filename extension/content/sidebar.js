@@ -33,8 +33,10 @@ function renderSidebar(raw) {
   const videoId = getVideoId();
 
   // 줄마다 시작 · 끝 초 (끝 = 다음 줄 시작, 마지막 줄은 +3초)
-  const segs = raw.map((r) => ({ ...r, start: parseTimeToSeconds(r.time) ?? 0 }));
-  segs.forEach((s, i) => (s.end = i + 1 < segs.length ? segs[i + 1].start : s.start + 3));
+  const lineSegs = raw.map((r) => ({ ...r, start: parseTimeToSeconds(r.time) ?? 0 }));
+  lineSegs.forEach((s, i) => (s.end = i + 1 < lineSegs.length ? lineSegs[i + 1].start : s.start + 3));
+  // 12/7: 긴 줄만 그 줄 안에서 짧게 쪼갬 (content/resegment.js, 끄려면 USE_RESEGMENT = false)
+  const segs = resegment(lineSegs);
 
   // ── 같이 쓰는 상태: 바꾼 뒤 syncUi()로 화면에 반영
   const state = {
