@@ -1,9 +1,9 @@
 .toast {
   position: fixed;
   left: 50%;
-  top: 20px; /* 화면 위쪽 가운데 (모든 알림 공통) */
+  top: calc(var(--nav-h, 0px) + 12px); /* 위에 고정된 nav 바로 아래 가운데 (nav 없는 화면은 --nav-h = 0 → 맨 위) (12/6) */
   transform: translateX(-50%);
-  z-index: 30; /* 가운데 로딩(20)보다 위 */
+  z-index: 60; /* 가운데 로딩(20) · 고정 nav(40) · 카드 메뉴(50)보다 위 (12/6: nav에 가려지던 버그) */
   width: calc(100% - 32px);
   max-width: 480px;
   padding: 14px 18px;

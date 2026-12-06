@@ -30,6 +30,7 @@ export function Layout({ nav }: { nav: ReactNode }) {
     return () => {
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
+      document.documentElement.style.setProperty("--nav-h", "0px"); // nav 없는 화면(복습 · 로그인)으로 가면 0 → 알림이 내려가 있지 않게
     };
   }, []);
 
