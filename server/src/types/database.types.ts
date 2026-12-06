@@ -39,6 +39,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      card_save_events: {
+        Row: {
+          card_id: number
+          created_at: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: number
+          created_at?: string
+          id?: never
+        }
+        Update: {
+          card_id?: number
+          created_at?: string
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_save_events_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           created_at: string
@@ -52,6 +79,7 @@ export type Database = {
           next_review_at: string | null
           original: string
           owner_id: string
+          save_count: number
           source_card_id: number | null
           start_seconds: number
           translation: string
@@ -70,6 +98,7 @@ export type Database = {
           next_review_at?: string | null
           original: string
           owner_id: string
+          save_count?: number
           source_card_id?: number | null
           start_seconds?: number
           translation?: string
@@ -87,6 +116,7 @@ export type Database = {
           next_review_at?: string | null
           original?: string
           owner_id?: string
+          save_count?: number
           source_card_id?: number | null
           start_seconds?: number
           translation?: string
@@ -143,6 +173,33 @@ export type Database = {
           },
         ]
       }
+      deck_save_events: {
+        Row: {
+          created_at: string
+          deck_id: number
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deck_id: number
+          id?: never
+        }
+        Update: {
+          created_at?: string
+          deck_id?: number
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deck_save_events_deck_id_fkey"
+            columns: ["deck_id"]
+            isOneToOne: false
+            referencedRelation: "decks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       decks: {
         Row: {
           card_count: number
@@ -154,6 +211,7 @@ export type Database = {
           is_public: boolean
           is_saved: boolean
           owner_id: string
+          save_count: number
           source_deck_id: number | null
           title: string
           updated_at: string
@@ -169,6 +227,7 @@ export type Database = {
           is_public?: boolean
           is_saved?: boolean
           owner_id: string
+          save_count?: number
           source_deck_id?: number | null
           title: string
           updated_at?: string
@@ -183,6 +242,7 @@ export type Database = {
           is_public?: boolean
           is_saved?: boolean
           owner_id?: string
+          save_count?: number
           source_deck_id?: number | null
           title?: string
           updated_at?: string
@@ -305,7 +365,6 @@ export type Database = {
           },
         ]
       }
-      // ✏️ 12/2 손으로 추가 (migration 20261202120000_translations_cache · 12/6 engine 칸 20261206120000). db push 후 npm run types 하면 같은 내용으로 다시 생김
       translations: {
         Row: {
           created_at: string
@@ -315,6 +374,7 @@ export type Database = {
           target_lang: string
           translated: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           engine?: string
@@ -361,6 +421,7 @@ export type Database = {
           next_review_at: string | null
           original: string
           owner_id: string
+          save_count: number
           source_card_id: number | null
           start_seconds: number
           translation: string
@@ -399,6 +460,7 @@ export type Database = {
           next_review_at: string | null
           original: string
           owner_id: string
+          save_count: number
           source_card_id: number | null
           start_seconds: number
           translation: string
