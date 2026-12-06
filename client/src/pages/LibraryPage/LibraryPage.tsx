@@ -532,6 +532,12 @@ export function LibraryPage() {
                         ? "아직 카드가 없어요\n확장에서 저장할 때 이 덱을 고르거나, 이미 저장한 카드를 가져와 보세요"
                         : "아직 카드가 없어요"}
               </span>
+              {view === "today" && !mode && (
+                // 12/7: 카드가 없어서 당황한 순간에 바로 설치 안내로
+                <Link to="/extension" className={styles.fill}>
+                  익스텐션 설치 방법 보기
+                </Link>
+              )}
               {current && !mode && (
                 <button type="button" className={styles.fill} onClick={() => setMode("add")}>
                   <PlusIcon size={14} />이미 저장된 카드 가져오기

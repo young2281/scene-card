@@ -14,6 +14,8 @@ import { useUpdateMe } from "../../features/profile/hooks/useUpdateMe";
 import { useUploadAvatar } from "../../features/profile/hooks/useUploadAvatar";
 import type { ProfilePatch } from "../../features/profile/api/profile";
 import styles from "./ProfilePage.module.css";
+import { env } from "../../config/env";
+import { EXTENSION_VERSION } from "../../config/extension";
 
 type Cycle = "normal" | "loose" | "custom";
 const CYCLES: { value: Cycle; label: string }[] = [
@@ -270,6 +272,22 @@ export function ProfilePage() {
           </div>
         </div>
         {autoSave.isError && <p className={styles.errorText}>설정을 저장하지 못했어요 · {autoSave.error.message}</p>}
+      </section>
+
+      {/* 익스텐션 (12/7): 이미 설치한 사람이 업데이트 · 다시 받으러 오는 자리 → 계정 바로 위, 아래쪽에 */}
+      <section className={styles.group}>
+        <h2 className={styles.groupTitle}>익스텐션</h2>
+        <div className={styles.list}>
+          <Link to="/extension" className={styles.accountBtn}>
+            <span aria-hidden="true" className={styles.accountIcon}>⬇</span>
+            <span className={styles.accountBtnText}>설치 · 업데이트 안내</span>
+            <span className={styles.dangerHint}>{env.extensionStoreUrl ? "크롬 웹스토어" : `수업용 버전 ${EXTENSION_VERSION}`}</span>
+          </Link>
+          <Link to="/privacy" className={styles.accountBtn}>
+            <span aria-hidden="true" className={styles.accountIcon}>§</span>
+            <span className={styles.accountBtnText}>개인정보처리방침</span>
+          </Link>
+        </div>
       </section>
 
       {/* 계정 */}

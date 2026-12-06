@@ -22,6 +22,8 @@ import { NotFoundPage } from "../pages/NotFoundPage/NotFoundPage";
 import { AuthCallbackPage } from "../pages/AuthCallbackPage/AuthCallbackPage";
 import { MyDeckPage } from "../pages/MyDeckPage/MyDeckPage";
 import { LibraryGuest } from "../pages/LibraryPage/LibraryGuest";
+import { ExtensionPage } from "../pages/ExtensionPage/ExtensionPage";
+import { PrivacyPage } from "../pages/PrivacyPage/PrivacyPage";
 
 export const router = createBrowserRouter([
   // 로그인 · 가입은 Nav 없이 폼만 보여 줌 (AppLayout 밖)
@@ -44,6 +46,8 @@ export const router = createBrowserRouter([
       { path: "/", element: <HomePage /> }, // 홈 (로그인 X도 열림 → 인기 덱 · 추천 주제만. 처음 설정 확인은 HomePage가 함)
       { path: "/browse", element: <BrowsePage /> }, // 공유 덱 목록 (로그인 X)
       { path: "/browse/:deckId", element: <SharedDeckPage /> },
+      { path: "/extension", element: <ExtensionPage /> }, // 익스텐션 설치 안내 (로그인 X, 12/7)
+      { path: "/privacy", element: <PrivacyPage /> }, // 개인정보처리방침 (로그인 X, 스토어 제출용, 12/7)
       {
         element: <RequireAuth guest={<LibraryGuest />} />, // 내 저장소: 로그아웃이면 로그인 화면 대신 빈 저장소 + 로그인 버튼 (12/6)
         children: [{ path: "/library", element: <LibraryPage /> }],

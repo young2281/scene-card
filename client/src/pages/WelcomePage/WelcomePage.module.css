@@ -127,3 +127,19 @@
   opacity: 0.6;
   cursor: default;
 }
+
+/* 2단계 익스텐션 안내: 버튼 줄 (12/7) */
+.stepActions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.later {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+  padding: 6px;
+}
