@@ -44,6 +44,7 @@ function renderSidebar(raw) {
     follow: true, // 재생 위치 따라 자동 스크롤
     active: -1, // 지금 재생 중인 줄
     previewEnd: null, // "이 구간만 듣기" 끝 시각
+    pauseAt: null, // ＋로 다듬기를 열면 그 문장 끝 시각 → 거기서 한 번 멈춤 (12/7). 구간 듣기(previewEnd)와 따로
     open: new Set(), // 해석이 펼쳐진 줄
   };
 
@@ -82,6 +83,11 @@ function renderSidebar(raw) {
       video.pause();
       state.previewEnd = null;
       syncUi();
+    }
+    // 12/7: ＋한 문장이 끝나면 멈춤. 사용자가 앞으로 많이 건너뛰었으면(끝 + 1.5초 넘음) 멈추지 않고 취소
+    if (state.pauseAt !== null && t >= state.pauseAt) {
+      if (t < state.pauseAt + 1.5) video.pause();
+      state.pauseAt = null;
     }
     let idx = -1;
     for (let i = 0; i < segs.length; i++) {

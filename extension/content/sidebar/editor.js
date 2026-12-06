@@ -132,6 +132,12 @@ function buildEditor(ctx) {
     const seg = segs[i];
     // koAuto: 해석 칸이 자동 번역 상태인지 (직접 고치면 false)
     state.editing = { origin: i, ids: [i], en: seg.text, ko: "", koAuto: true, memo: "", s: seg.start, e: seg.end };
+    // 12/7: ＋ 누르면 그 문장이 끝날 때 영상 멈춤 (이미 지나간 문장이면 바로 멈춤, 멈춰 있으면 그대로)
+    state.pauseAt = null;
+    if (video && !video.paused) {
+      if (video.currentTime >= seg.end) video.pause();
+      else state.pauseAt = seg.end;
+    }
     state.follow = false;
     enBox.value = seg.text;
     koBox.value = "";
@@ -156,6 +162,7 @@ function buildEditor(ctx) {
   function cancelDraft() {
     stopPreview();
     cancelRetranslate();
+    state.pauseAt = null; // 12/7: 닫으면 멈춤 예약 취소
     state.editing = null;
     state.follow = true;
     ctx.syncUi();
@@ -288,6 +295,7 @@ function buildEditor(ctx) {
     const saved = { ...card, serverId: savedCard.id };
     saved.ids.forEach((i) => state.savedCards.set(i, [...(state.savedCards.get(i) || []), saved]));
     stopPreview();
+    state.pauseAt = null; // 12/7: 저장하면 멈춤 예약 취소
     state.editing = null;
     state.follow = true;
     ctx.syncUi();
@@ -387,6 +395,7 @@ function buildEditor(ctx) {
   function playSnippet(from, to) {
     if (!video) return;
     video.currentTime = from;
+    state.pauseAt = null; // 12/7: 구간 듣기가 멈춤을 맡음
     state.previewEnd = to;
     video.play();
     ctx.syncUi();
@@ -437,8 +446,10 @@ function buildEditor(ctx) {
   // ── state → 화면
   function update() {
     const d = state.editing;
+    const opening = el.hidden && !!d; // 닫혀 있다가 지금 열림
     el.hidden = !d;
     if (!d) return;
+    if (opening) ensureEditorRoom(el); // 12/7: 사이드바가 낮으면 다듬기 자리만큼 늘림 (content/resize.js)
     const first = Math.min(...d.ids);
     const last = Math.max(...d.ids);
     const can = (idx) => idx >= 0 && idx < segs.length;

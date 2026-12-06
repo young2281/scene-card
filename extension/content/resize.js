@@ -4,6 +4,9 @@
 
 // 창 크기(resize) 리스너를 떼는 함수. 사이드바를 닫거나 새로 그릴 때 불러서 리스너가 쌓이지 않게
 let stopResize = () => {};
+// 사이드바 높이를 이 값까지 늘리기 (줄이지는 않음). enableResize가 채움 (12/7)
+// 카드 다듬기가 공간이 모자랄 때 씀 → 사이드바가 낮게 저장돼 있어도 다듬기가 눌려서 안 움직이는 문제 해결
+let growSidebarTo = () => {};
 
 const WIDTH_KEY = "sc-sidebar-width";
 const MIN_W = 320;
@@ -92,6 +95,9 @@ function enableResize(root) {
       localStorage.setItem(HEIGHT_KEY, String(next));
     } catch {}
   };
+  growSidebarTo = (v) => {
+    if (v > root.getBoundingClientRect().height) setHeight(v); // 화면 최대(clampHeight)까지만
+  };
   gripH.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     gripH.setPointerCapture(e.pointerId);
@@ -127,6 +133,7 @@ function enableResize(root) {
     if (!root.isConnected) return;
     if (root.style.width) root.style.width = `${clampWidth(root.getBoundingClientRect().width)}px`;
     if (root.style.height) root.style.height = `${clampHeight(root.getBoundingClientRect().height)}px`;
+    refitEditor(); // 12/7: 다듬기 높이도 새 창 크기에 맞춰 다시 (줄였다 키우면 원래 높이로)
   };
   window.addEventListener("resize", onResize);
   stopResize = () => {
@@ -135,23 +142,76 @@ function enableResize(root) {
   };
 }
 
-// ── 카드 다듬기 높이 손잡이 (12/6) ──
-// 카드 다듬기 맨 위 가장자리를 위아래로 끌면 높이가 바뀜 (그만큼 위쪽 자막 목록이 줄거나 늘어남)
+// ── 카드 다듬기 높이 손잡이 (12/6, 12/7 다시 짬) ──
+// 카드 다듬기 맨 위 가장자리를 위아래로 끌면 높이가 바뀜
+// 12/7 구조 (아래 기준): 다듬기는 항상 사이드바 아래에 붙어 있고 안 깎임 (저장 줄 항상 보임)
+//   공간이 모자라면 위쪽(자막 목록 → 제목 · 덱 고르기)이 깎여 들어감 (sidebar.css .sc-top · .sc-list가 줄어듦)
+//   그래서 최대 높이 = 사이드바 높이 - 맨 위 40px (위쪽 높이는 빼지 않음)
+//   브라우저 창을 줄였다 키우면 원래 정한 높이로 돌아감 (refitEditor)
 // 높이는 이 브라우저에 기억 · 더블클릭하면 기본(내용 높이, 몸통은 최대 300px 후 스크롤)
 // editor.js의 buildEditor가 editorEl을 만들 때 부름
 const EDITOR_KEY = "sc-editor-height";
-const ED_MIN = 220; // 머리 + 문장 칸 + 저장 줄이 보이는 정도
-// 최대 = 사이드바 높이 - 위쪽(제목 · 덱 고르기) - 자막 목록 48px
-// → 끝까지 끌어올리면 다듬기 칸 스크롤이 거의 사라질 만큼 커지고, 저장 줄은 사이드바 안에 남음 (12/6)
-const LIST_MIN = 48; // sidebar.css .sc-list min-height와 같게
+const ED_MIN = 150; // 머리 + 저장 줄이 보이는 정도 (12/7: 220 → 150, 창이 작아도 손잡이가 움직이게)
+const ED_TOP_GAP = 40; // 끝까지 끌어올려도 사이드바 맨 위 40px은 남김 (12/7)
+
+// 사용자가 정한 다듬기 높이 (창이 작아서 잘려 보여도 이 값은 기억 → 창이 커지면 다시 이 높이로) (12/7)
+let currentEditor = null;
+let wantedEditorH = 0; // 0 = 정한 적 없음 (내용 높이)
+
+// 12/6 옛 방식 (주석 처리, 12/7): 최대 = 사이드바 - 위쪽(제목 · 덱 고르기) - 자막 목록 48px
+//   위쪽이 안 줄어드는 구조라, 창을 줄이면 다듬기만 아래부터 깎이고 "이미 최대"로 판단해서 손잡이가 먹통이 됐음
+// const edMax = (editorEl) => {
+//   const root = editorEl.closest("#sc-sidebar");
+//   if (!root) return Math.max(ED_MIN, Math.round(window.innerHeight * 0.75 - 96));
+//   const top = root.querySelector(".sc-top")?.getBoundingClientRect().height ?? 0;
+//   return Math.max(ED_MIN, Math.round(root.getBoundingClientRect().height - top - LIST_MIN));
+// };
+
+// 12/7 새 최대: 사이드바 높이 - 맨 위 40px (위쪽은 깎여 들어가니까 빼지 않음)
 const edMax = (editorEl) => {
   const root = editorEl.closest("#sc-sidebar");
   if (!root) return Math.max(ED_MIN, Math.round(window.innerHeight * 0.75 - 96));
-  const top = root.querySelector(".sc-top")?.getBoundingClientRect().height ?? 0;
-  return Math.max(ED_MIN, Math.round(root.getBoundingClientRect().height - top - LIST_MIN));
+  return Math.max(ED_MIN, Math.round(root.getBoundingClientRect().height - ED_TOP_GAP));
 };
 
+// 다듬기를 열 때 자막 목록이 조금은 보이게 자리를 만들 때 씀 (ensureEditorRoom)
+const LIST_MIN = 48;
+// 다듬기가 지금 쓸 수 있는 높이 (자막 목록 48px은 남기는 기준) = 사이드바 - 위쪽 - 48px
+const edRoom = (editorEl) => {
+  const root = editorEl.closest("#sc-sidebar");
+  if (!root) return Infinity;
+  const top = root.querySelector(".sc-top")?.getBoundingClientRect().height ?? 0;
+  return root.getBoundingClientRect().height - top - LIST_MIN;
+};
+
+// 끌어올릴 때: 사이드바가 화면 최대보다 낮으면 사이드바부터 늘림 (12/7)
+//   이미 화면 최대면 더 못 늘림 → 그다음부터는 위쪽이 깎여 들어감
+function makeRoomForEditor(editorEl, height) {
+  const root = editorEl.closest("#sc-sidebar");
+  if (!root) return;
+  const need = height - (root.getBoundingClientRect().height - ED_TOP_GAP);
+  if (need > 0) growSidebarTo(root.getBoundingClientRect().height + need);
+}
+
+// 다듬기가 열릴 때 부름 (editor.js): 원하는 높이 + 자막 목록 48px이 들어가게 사이드바를 늘림 (화면 최대까지)
+function ensureEditorRoom(editorEl) {
+  const wanted = editorEl.classList.contains("sc-ed-sized")
+    ? parseInt(editorEl.style.height, 10) || ED_MIN
+    : Math.min(editorEl.scrollHeight, 420); // 내용 높이 (몸통 최대 300px + 머리 · 저장 줄)
+  const need = Math.max(ED_MIN, wanted) - edRoom(editorEl);
+  const root = editorEl.closest("#sc-sidebar");
+  if (need > 0 && root) growSidebarTo(root.getBoundingClientRect().height + need);
+}
+
+// 브라우저 창 크기가 바뀌면 (사이드바 onResize가 부름) 다듬기 높이를 새 최대에 맞춰 다시 맞춤 (12/7)
+//   창을 줄이면 최대에 맞게 작아지고, 다시 키우면 원래 정한 높이(wantedEditorH)로 돌아감
+function refitEditor() {
+  if (!currentEditor?.isConnected || !wantedEditorH) return;
+  currentEditor.style.height = `${Math.min(edMax(currentEditor), Math.max(ED_MIN, wantedEditorH))}px`;
+}
+
 function enableEditorResize(editorEl) {
+  currentEditor = editorEl;
   const clampEd = (v) => Math.min(edMax(editorEl), Math.max(ED_MIN, Math.round(v)));
   const apply = (v) => {
     editorEl.style.height = `${clampEd(v)}px`;
@@ -159,7 +219,10 @@ function enableEditorResize(editorEl) {
   };
   try {
     const saved = parseInt(localStorage.getItem(EDITOR_KEY) || "", 10);
-    if (saved) apply(saved);
+    if (saved) {
+      wantedEditorH = saved;
+      apply(saved);
+    }
   } catch {}
 
   const grip = h("div", {
@@ -173,9 +236,11 @@ function enableEditorResize(editorEl) {
   editorEl.prepend(grip);
 
   const setH = (v) => {
+    makeRoomForEditor(editorEl, v); // 12/7: 사이드바가 화면 최대보다 낮으면 사이드바부터 늘림
     apply(v);
+    wantedEditorH = clampEd(v); // 사용자가 정한 높이 기억 (창 크기가 바뀌어도 다시 맞출 기준)
     try {
-      localStorage.setItem(EDITOR_KEY, String(clampEd(v)));
+      localStorage.setItem(EDITOR_KEY, String(wantedEditorH));
     } catch {}
   };
   grip.addEventListener("pointerdown", (e) => {
@@ -203,6 +268,7 @@ function enableEditorResize(editorEl) {
   grip.addEventListener("dblclick", () => {
     editorEl.style.height = "";
     editorEl.classList.remove("sc-ed-sized");
+    wantedEditorH = 0;
     try {
       localStorage.removeItem(EDITOR_KEY);
     } catch {}

@@ -116,7 +116,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  flex-shrink: 0;
+  /* flex-shrink: 0; ← 12/7 주석: 위쪽이 안 줄어서 창을 줄이면 다듬기만 아래부터 깎였음 */
+  flex-shrink: 1; /* 12/7: 공간이 모자라면 위쪽이 깎여 들어감 (다듬기 · 저장 줄은 그대로) */
+  min-height: 0;
+  overflow: hidden;
 }
 #sc-sidebar .sc-title-row {
   display: flex;
@@ -184,7 +187,8 @@
 #sc-sidebar .sc-list {
   position: relative; /* 행 offsetTop 기준 + 자동 스크롤 컨테이너 */
   flex: 1;
-  min-height: 48px; /* 카드 다듬기를 끝까지 키워도 자막 한두 줄은 남게 (12/6: 120 → 48) */
+  /* min-height: 48px; ← 12/6 값, 12/7 주석: 48px을 꼭 남기느라 다듬기가 더 못 커졌음 */
+  min-height: 0; /* 12/7: 다듬기를 끝까지 키우면 목록은 0까지 줄어듦 (자막 목록이 먼저 깎임) */
   overflow-y: auto;
   padding: 8px;
   display: flex;
@@ -324,11 +328,12 @@
          입력 칸 모서리 12px · 작은 버튼 28px 알약(.sc-pill) · −/＋ 28px 동그라미(.sc-chip)
          노랑은 저장 · AI만, 회색 바탕은 "지금"만 */
 #sc-sidebar .sc-editor {
-  /* 사이드바가 낮으면 카드 다듬기도 같이 줄어듦 → 줄어드는 건 가운데 몸통뿐 (머리 · 저장 줄은 그대로 보임) */
-  flex-shrink: 1;
+  /* 12/6: 사이드바가 낮으면 카드 다듬기도 같이 줄어듦 → 12/7 주석: 이 때문에 다듬기 아래가 깎이고 손잡이가 먹통 */
+  /* flex-shrink: 1; */
+  flex-shrink: 0; /* 12/7: 다듬기는 안 깎임 → 아래(저장 줄)에 고정, 대신 위쪽(.sc-top · .sc-list)이 깎임 */
   display: flex;
   flex-direction: column;
-  min-height: 170px; /* 손잡이 + 머리 + 저장 줄 + 몸통 조금 */
+  min-height: 210px; /* 손잡이 + 머리 + 저장 줄 + 입력 칸 한 줄은 꼭 보이게 (12/7: 170 → 210) */
   border-top: 1px solid #e1e3e8;
   background: #f7f8fa;
   box-shadow: 0 -12px 24px rgba(20, 24, 32, 0.08);
@@ -801,11 +806,12 @@
   background: transparent;
   margin: 12px 0; /* 위아래를 비워서 막대가 짧아 보이게 */
 }
-/* 카드 다듬기 몸통(큰 스크롤)은 스크롤바를 안 그림
+/* (12/6) 카드 다듬기 몸통(큰 스크롤)은 스크롤바를 안 그림 — 12/7에 되돌림 (아래 주석)
    막대 길이 = 길 길이 × (보이는 높이 ÷ 전체 높이)라서, 조금만 넘쳐도 막대가 몸통 높이만큼 길어짐
    → 막대 대신 아래쪽을 살짝 흐리게 해서 "아래에 더 있음"만 알려 줌. 휠 · 트랙패드 스크롤은 그대로 됨 */
-#sc-sidebar .sc-ed-body::-webkit-scrollbar {
-  width: 0;
+/* #sc-sidebar .sc-ed-body::-webkit-scrollbar { width: 0; } ← 12/7 주석: 스크롤 알약이 없어서 스크롤되는지 몰랐음 → 목록과 같은 알약으로 다시 보임 */
+#sc-sidebar .sc-ed-body::-webkit-scrollbar-track {
+  margin: 20px 0; /* 몸통은 위아래를 더 비워서 막대가 덜 길어 보이게 (목록은 12px) */
 }
 #sc-sidebar ::-webkit-scrollbar-thumb {
   border-radius: 999px; /* 알약 모양 */
