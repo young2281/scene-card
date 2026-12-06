@@ -12,6 +12,9 @@
 }
 
 .author {
+  display: inline-flex; /* 사진 + 이름 한 줄 (12/6) */
+  align-items: center;
+  gap: 6px;
   font-weight: 600;
   color: var(--text);
 }

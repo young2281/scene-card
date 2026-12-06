@@ -246,6 +246,9 @@
 }
 
 .deckMeta {
+  display: flex; /* 사진 + 이름 · 카드 수 한 줄 (12/6) */
+  align-items: center;
+  gap: 5px;
   font-size: 12px;
   color: var(--text-muted);
 }

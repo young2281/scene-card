@@ -1,0 +1,18 @@
+/* 동그란 프로필 사진 · 첫 글자 (12/6). 크기는 props(size)로 */
+.avatar {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  box-shadow: 0 0 0 1px var(--border-2); /* 밝은 사진도 테두리가 보이게 */
+}
+
+/* 사진이 없을 때: 연한 노랑 바탕 + 첫 글자 (Nav 아바타와 같은 느낌) */
+.letter {
+  background: #fefceb;
+  color: var(--text-2);
+  font-weight: 700;
+  line-height: 1;
+}

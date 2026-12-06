@@ -16,6 +16,7 @@ import { LoginPrompt } from "../../features/auth/components/LoginPrompt/LoginPro
 import { useAuth } from "../../features/auth/useAuth";
 import { CardRow } from "../../features/cards/components/CardRow/CardRow";
 import { cardKeys } from "../../features/cards/queryKeys";
+import { useCopiedCardIds } from "../../features/cards/hooks/useCopiedCardIds";
 import { useCopyPublicCard, useCreateDeck, useSaveDeck } from "../../features/decks/hooks/useDeckMutations";
 import { useDecks, usePublicDeck } from "../../features/decks/hooks/useDecks";
 import type { PublicCard, PublicDeckDetail } from "../../features/decks/types";
@@ -24,6 +25,7 @@ import { ApiError } from "../../lib/apiClient";
 import { track } from "../../lib/busy";
 import { loadYouTubeApi, youtubeLink } from "../../lib/youtube";
 import styles from "./SharedDeckPage.module.css";
+import { Avatar } from "../../components/Avatar";
 
 export function SharedDeckPage() {
   const { deckId = "" } = useParams();
@@ -57,7 +59,8 @@ function SharedDeckView({ detail }: { detail: PublicDeckDetail }) {
 
   const [askLogin, setAskLogin] = useState<string | null>(null); // 로그인 안내 모달 문구 (null = 닫힘)
   const [copyFor, setCopyFor] = useState<PublicCard | null>(null); // 카드 담기 모달 (어느 덱에 넣을지)
-  const [copied, setCopied] = useState<Set<number>>(new Set()); // 이 화면에서 담은 카드 id
+  const [copied, setCopied] = useState<Set<number>>(new Set()); // 이 화면에서 방금 담은 카드 id (내 카드 다시 받기 전 잠깐 바로 ✓)
+  const copiedIds = useCopiedCardIds(!!session); // 12/6: 이미 내 카드에 담은 원본 카드 id 모음 → 다시 들어와도 ✓ 유지 (로그아웃이면 요청 안 함)
   const [toast, setToast] = useState<string | null>(null);
   const [playing, setPlaying] = useState<number | null>(null); // 지금 재생 중인 카드 id
   const [playError, setPlayError] = useState<{ id: number; message: string } | null>(null);
@@ -153,7 +156,10 @@ function SharedDeckView({ detail }: { detail: PublicDeckDetail }) {
         title={deck.title}
         meta={
           <>
-            <span className={styles.author}>{owner?.name ?? "알 수 없음"}</span>
+            <span className={styles.author}>
+              <Avatar name={owner?.name ?? ""} src={owner?.avatar} size={22} /> {/* 만든 사람 사진 (12/6) */}
+              {owner?.name ?? "알 수 없음"}
+            </span>
             <span>
               · 카드 {deck.cardCount}장 · 저장 {saves.toLocaleString("en-US")} {/* 몇 명이 저장했는지 (0이어도 보임) */}
             </span>
@@ -213,7 +219,7 @@ function SharedDeckView({ detail }: { detail: PublicDeckDetail }) {
                 )
               }
               action={
-                myCopy || copied.has(card.id) ? (
+                myCopy || copiedIds.has(card.id) || copied.has(card.id) ? ( // 덱 통째 저장 · 내 카드에 복사본 있음 · 방금 담음
                   <span className={styles.added} title="이미 내 카드에 있어요" aria-label="이미 내 카드에 있어요">
                     ✓
                   </span>

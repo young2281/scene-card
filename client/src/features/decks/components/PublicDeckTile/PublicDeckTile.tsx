@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { coverBackground } from "../../../../lib/cover";
 import type { PublicDeckItem } from "../../types";
 import styles from "./PublicDeckTile.module.css";
+import { Avatar } from "../../../../components/Avatar";
 
 type Props = {
   item: PublicDeckItem;
@@ -24,6 +25,7 @@ export function PublicDeckTile({ item, saved = false, backTo, backLabel }: Props
       <div className={styles.text}>
         <span className={styles.title}>{deck.title}</span>
         <span className={styles.meta}>
+          <Avatar name={item.owner?.name ?? ""} src={item.owner?.avatar} size={18} /> {/* 만든 사람 사진 (12/6) */}
           {item.owner?.name ?? "알 수 없음"} · 저장 {item.saves.toLocaleString("en-US")}
         </span>
       </div>

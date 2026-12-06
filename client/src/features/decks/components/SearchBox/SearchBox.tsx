@@ -7,6 +7,7 @@ import { usePublicDecks } from "../../hooks/useDecks";
 import { addSearch, clearSearches, removeSearch, useSearchHistory } from "../../../../lib/searchHistory";
 import { coverBackground } from "../../../../lib/cover";
 import styles from "./SearchBox.module.css";
+import { Avatar } from "../../../../components/Avatar";
 
 type Props = {
   initial?: string; // 처음 채워 둘 검색어 (결과 화면에서 지금 검색어)
@@ -187,6 +188,7 @@ export function SearchBox({ initial = "", active = false }: Props) {
                     <span className={styles.deckText}>
                       <span className={styles.deckTitle}>{item.deck.title}</span>
                       <span className={styles.deckMeta}>
+                        <Avatar name={item.owner?.name ?? ""} src={item.owner?.avatar} size={16} /> {/* 만든 사람 사진 (12/6) */}
                         {item.owner?.name ?? "알 수 없음"} · 카드 {item.deck.cardCount}장
                       </span>
                     </span>
