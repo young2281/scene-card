@@ -32,6 +32,7 @@ import { reviewStatus } from "../../lib/time";
 import { loadYouTubeApi, youtubeLink } from "../../lib/youtube";
 import { useCardDecks } from "./useCardDecks";
 import styles from "./LibraryPage.module.css";
+import { Segmented } from "../../components/Segmented";
 
 type Mode = null | "del" | "put" | "add"; // 카드 고르기 모드: 삭제 · 덱에 넣기 · 다른 곳에서 가져오기
 type Filter = "all" | "mine" | "saved";
@@ -383,19 +384,7 @@ export function LibraryPage() {
           />
         </div>
 
-        <div className={styles.filters} role="group" aria-label="덱 종류">
-          {FILTERS.map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              aria-pressed={filter === f.value}
-              className={filter === f.value ? `${styles.chip} ${styles.chipOn}` : styles.chip}
-              onClick={() => setFilter(f.value)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <Segmented options={FILTERS} value={filter} onChange={setFilter} label="덱 종류" className={styles.filters} /> {/* 공용 알약 토글 (12/6) */}
 
         <div className={styles.deckList}>
           {sidebarDecks.map((d) => (

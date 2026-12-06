@@ -6,12 +6,12 @@
   width: 100%;
   max-width: var(--content);
   margin: 0 auto;
-  padding: 24px 20px 8px;
+  padding: 14px 20px 12px; /* 12/6: 위에 고정되면서 여백 줄임 (24/8 → 14/12) */
 }
 
 @media (min-width: 768px) {
   .nav {
-    padding: 24px 32px 8px;
+    padding: 14px 32px 12px;
   }
 }
 

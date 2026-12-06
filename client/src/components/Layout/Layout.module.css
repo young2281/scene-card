@@ -4,6 +4,34 @@
   flex-direction: column;
 }
 
+/* 위에 고정된 머리 칸 (화면 폭 전체, 12/6). 불투명 = 페이지와 같은 바탕색 → 뒤 내용이 안 비침 */
+.navBar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  transition: box-shadow 0.15s ease;
+}
+/* 내렸을 때만 아래 선 하나 (맨 위에서는 페이지와 이어져 보이게) */
+.navScrolled {
+  box-shadow: 0 1px 0 var(--border-2);
+}
+/* Nav 바로 아래 줄 (페이지가 SubNav로 채움). 비었으면 자리도 없음 */
+.subnav {
+  width: 100%;
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 0 20px 12px;
+}
+.subnav:empty {
+  display: none;
+}
+@media (min-width: 768px) {
+  .subnav {
+    padding: 0 32px 12px;
+  }
+}
+
 .main {
   flex: 1;
   width: 100%;

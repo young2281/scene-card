@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { Link, Navigate } from "react-router";
 import { Loading } from "../../components/Loading";
 import { isOnboarded } from "../../features/auth/onboarding";
+import { SubNav } from "../../components/Layout";
+import { Segmented } from "../../components/Segmented";
 import { useAuth } from "../../features/auth/useAuth";
 import { useCards } from "../../features/cards/hooks/useCards";
 import type { Card } from "../../features/cards/types";
@@ -142,20 +144,15 @@ export function HomePage() {
         </section>
       )}
 
-      {/* 주제 필터 */}
-      <div role="group" aria-label="주제 필터" className={styles.filters}>
-        {[{ value: "all" as const, label: "전체" }, ...CATEGORIES].map((c) => (
-          <button
-            key={c.value}
-            type="button"
-            aria-pressed={category === c.value}
-            className={category === c.value ? `${styles.filter} ${styles.filterOn}` : styles.filter}
-            onClick={() => setCategory(c.value)}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
+      {/* 주제 필터: SubNav → Nav 바로 아래(머리 칸)에 그려져서 스크롤해도 같이 고정 (12/6) */}
+      <SubNav>
+        <Segmented
+          options={[{ value: "all" as const, label: "전체" }, ...CATEGORIES]}
+          value={category}
+          onChange={setCategory}
+          label="주제 필터"
+        /> {/* 내 저장소 덱 종류와 같은 공용 알약 토글 (12/6) */}
+      </SubNav>
 
       {/* 이번 주 인기 카드 */}
       <section className={styles.panel}>

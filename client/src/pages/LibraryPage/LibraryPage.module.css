@@ -66,17 +66,13 @@
 }
 
 /* 덱 종류 고르기: 홈 주제 필터처럼 한 덩어리 글래스 그룹에서 하나씩 선택 */
+/* 덱 종류 토글 자리 (모양은 공용 components/Segmented, 12/6) */
 .filters {
   margin: 0 12px 8px;
-  padding: 3px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.45);
-  box-shadow: inset 0 0 0 1px var(--glass-border);
+  width: auto; /* 사이드바 폭에 맞춤 (원래처럼) */
 }
 
+/* 주제 고르기 칩 (덱 편집 · 공개할 때) — 덱 종류 토글과 같은 모양 */
 .chip {
   height: 30px;
   padding: 0 12px;

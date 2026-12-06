@@ -1,0 +1,35 @@
+/* 알약 모양 토글 묶음 (원래 LibraryPage .filters · .chip · .chipOn 그대로 옮김, 12/6) */
+.group {
+  padding: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+}
+
+.item {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.item:hover {
+  color: var(--text);
+}
+
+/* 고른 칸: 흰 → 연회색 버튼이 살짝 튀어나온 모양 */
+.on {
+  color: var(--text);
+  font-weight: 700;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e8ec 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(160, 166, 176, 0.35), 0 2px 4px rgba(20, 24, 32, 0.08);
+}
