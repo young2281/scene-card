@@ -114,7 +114,11 @@ function buildTop(ctx) {
 
   // 덱 목록 불러오기 → { decks: [{ deck, … }] }
   (async () => {
+    // 12/7: 잠든 서버면 첫 요청이 30초+ → 10초 넘으면 안내 (이 요청이 서버를 깨우는 역할도 함)
+    const slow = setTimeout(() => (hint.textContent = "서버를 깨우는 중이에요 · 처음엔 30초쯤 걸려요"), 10_000);
     const res = await send({ type: MSG.LIST_DECKS });
+    clearTimeout(slow);
+    if (hint.textContent.startsWith("서버를 깨우는 중")) hint.textContent = HINT;
     const decks = res.ok ? res.data?.decks : null;
     if (!Array.isArray(decks)) {
       if (res.error === "login_required") return say("확장 로그인이 필요해요 · 툴바의 SceneCard 아이콘을 눌러 로그인해 주세요");

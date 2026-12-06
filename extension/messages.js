@@ -12,6 +12,7 @@ globalThis.MSG = Object.freeze({
 
   // content → background
   OPEN_LOGIN: "OPEN_LOGIN", // 로그인 필요할 때 툴바 팝업(로그인 창) 열기 시도
+  WAKE_SERVER: "WAKE_SERVER", // 팝업 · 사이드바가 열릴 때 잠든 서버 미리 깨우기 (답 안 기다림, 12/7)
   LIST_DECKS: "LIST_DECKS", // GET /api/decks → 저장할 덱 고르기 목록
   CREATE_DECK: "CREATE_DECK", // POST /api/decks → 사이드바에서 새 덱 만들기 
   TRANSLATE: "TRANSLATE", // POST /api/translate → 자막 한 줄 해석 

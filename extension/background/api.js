@@ -14,8 +14,16 @@ export const ROUTES = {
   [MSG.DELETE_CARD]: (msg) => ({ path: `/api/cards/${msg.id}`, method: "DELETE" }),
 };
 
-// 요청마다 storage에서 최신 토큰을 꺼내 붙임, 10초 안에 답 없으면 끊음
-const TIMEOUT_MS = 10_000;
+// 요청마다 storage에서 최신 토큰을 꺼내 붙임, 40초 안에 답 없으면 끊음
+// 12/7: 10초 → 40초. Render 무료 서버는 잠들었다 깨는 데 30초+ 걸려서, 10초면 첫 요청이 늘 실패했음 (스토어 심사에서 "작동 안 함" 위험)
+//   기다리는 동안의 안내("서버를 깨우는 중")는 사이드바가 10초 뒤에 띄움
+const TIMEOUT_MS = 40_000;
+
+// 잠든 서버 미리 깨우기 (12/7): 팝업 · 사이드바가 열릴 때 /health를 한 번 보내 둠
+// 로그인 필요 없음 · 응답은 기다리지 않음 → 사용자가 문장을 고르는 동안 서버가 깨어남
+export function wakeServer() {
+  fetch(`${API_BASE}/health`).catch(() => {}); // 실패해도 무시 (진짜 요청에서 다시 안내)
+}
 
 // 서버에서 응답 res 받아옴
 async function apiFetch(path, method, body, retry = true) {
@@ -25,7 +33,7 @@ async function apiFetch(path, method, body, retry = true) {
     method,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.accessToken}` },
     body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(TIMEOUT_MS), // 10초 넘으면 TimeoutError → catch
+    signal: AbortSignal.timeout(TIMEOUT_MS), // 40초 넘으면 TimeoutError → catch
     // 카드 중복: 저장은 됐는데 응답이 늦어 다시 누르면 2장 생길 수 있음 → 가능성 낮아 보류 (requestId 방안은 탭 맨 아래)
   });
   
@@ -48,7 +56,7 @@ export async function callServer(msg) {
     return { ok: true, data: json.data ?? null }; // 삭제처럼 data가 없는 응답은 null
   } catch (err) {
     // 시간 초과 = 서버가 켜져 있지만 너무 느리거나 멈춤
-    if (err.name === "TimeoutError") return { ok: false, error: "서버 응답이 너무 늦어요 (10초 초과). 잠시 뒤 다시 저장해 주세요" };
+    if (err.name === "TimeoutError") return { ok: false, error: "서버 응답이 너무 늦어요 (40초 초과). 잠시 뒤 다시 시도해 주세요" };
     // 서버 꺼짐 또는 주소 틀림
     return { ok: false, error: `서버에 연결할 수 없어요 (${err.message})` };
   }

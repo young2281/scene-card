@@ -29,6 +29,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       // popup.js 의 요청을 받아 popup.js로 응답 보냄
       auth.getAuth().then((a) => sendResponse({ ok: true, email: a?.email || null }));
       return true;
+    case MSG.WAKE_SERVER: // 잠든 서버 미리 깨우기 (12/7). 답은 바로 보냄 (깨는 걸 기다리지 않음)
+      api.wakeServer();
+      sendResponse({ ok: true });
+      return false;
     case MSG.OPEN_LOGIN: // 로그인이 필요할 때 팝업 열기
       chrome.action
         .openPopup()

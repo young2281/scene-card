@@ -83,6 +83,7 @@ logoutBtn.addEventListener("click", async () => {
 });
 
 refreshUI();
+send({ type: MSG.WAKE_SERVER }); // 12/7: 팝업을 열면 잠든 서버를 미리 깨움 (문장 추출 → 저장할 때쯤엔 깨어 있게)
 
 // 문장 추출: 지금 탭의 content(main.js)에 보냄
 extractBtn.addEventListener("click", async () => {

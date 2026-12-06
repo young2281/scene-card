@@ -252,6 +252,7 @@ function buildEditor(ctx) {
     state.saving = true;
     saveBtn.disabled = true;
     saveBtn.textContent = "저장 중…";
+    const slow = setTimeout(() => (saveBtn.textContent = "서버 깨우는 중…"), 10_000); // 12/7: 잠든 서버면 30초+ 걸림
     const deckId = ctx.selectedDeckId(); // undefined = 정리 안 된 카드
     const res = await send({
       type: MSG.ADD_CARD,
@@ -265,6 +266,7 @@ function buildEditor(ctx) {
         deckId,
       },
     });
+    clearTimeout(slow);
     state.saving = false;
     saveBtn.disabled = false;
     saveBtn.textContent = "저장";

@@ -11,3 +11,6 @@ _to_delete/
 
 # 리팩터링 전 백업 (config.js 포함이라 커밋 금지)
 _backup/
+
+# 익스텐션 배포용 zip (12/7) — 커밋하지 않음
+_release/

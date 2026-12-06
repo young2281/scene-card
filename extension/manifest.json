@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "SceneCard",
   "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxfNVa/eav95Bunr0OMQwlm8t4BmAqlLABaUe6XAGgVB3jhVaXKfPgIzycl+VXOZfVesMx267w4hbNBldjmGNM6+3gnUFmtM0kj67NI2ey/Z7wnEbvoVBUbWgDfEMf8esF4OTTcLymckb8+GCmRdNQMuJHbb6feeX5FFpcPenLg79TDA1ObvhHWyeBObGvEtnyCjnz/kMVB4o687agZCxuK5129V3pyBhVpFuu5XTSHTs/CGfwFafWbbNHBDIwOYve8Vz1G/hxxB7bkqwIWOptwTKRB73XT9+lllqWE4EEQT9C1CHxNrY2IZUjZHjoLQzrQU39sfQ1/gbs2Sqy5YVcwIDAQAB",
   "description": "유튜브 자막에서 문장을 골라 장면 카드로 저장해요",
   "permissions": ["storage", "identity"],
   "host_permissions": [
