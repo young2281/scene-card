@@ -1,0 +1,13 @@
+/* ‹ 버튼 (아이콘만). 화살표 끝이 아래 덱 표지 왼쪽 선과 맞게 아이콘 안 여백만큼 왼쪽으로 당김 */
+.back {
+  align-self: flex-start;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  margin-left: -7px; /* 아이콘(20px) 안에서 ‹가 7px 들어가 있어서 */
+  color: var(--text-muted);
+}
+
+.back:hover {
+  color: var(--text);
+}

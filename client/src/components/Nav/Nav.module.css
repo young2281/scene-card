@@ -1,0 +1,152 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  width: 100%;
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 24px 20px 8px;
+}
+
+@media (min-width: 768px) {
+  .nav {
+    padding: 24px 32px 8px;
+  }
+}
+
+.logo {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* "Card" = 살짝 기울인 노란 둥근 사각 카드 */
+.logoAccent {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 1px 7px 2px;
+  border-radius: 7px;
+  color: var(--text);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px rgba(160, 150, 20, 0.25), 0 3px 8px rgba(160, 150, 20, 0.25);
+  transform: rotate(-3deg);
+}
+
+.main {
+  flex: 1 1 520px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.frame {
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px var(--glass-border), 0 1px 2px rgba(20, 24, 32, 0.06);
+}
+
+.frame:hover {
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px var(--glass-border), 0 2px 6px rgba(20, 24, 32, 0.1);
+}
+
+.link {
+  height: 44px;
+  padding: 0 16px 0 14px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 22px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.link:hover {
+  color: var(--text-2);
+}
+
+/* 선택된 탭: 토글 버튼 눌린 모양 (홈 주제 필터 .filterOn과 같음) */
+.linkActive,
+.linkActive:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #e6e8ec 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(160, 166, 176, 0.35), 0 2px 4px rgba(20, 24, 32, 0.08);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile {
+  height: 44px;
+  padding: 0 4px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 22px;
+}
+
+.profileActive,
+.profileActive:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #e6e8ec 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(160, 166, 176, 0.35), 0 2px 4px rgba(20, 24, 32, 0.08);
+}
+
+/* 로그아웃 상태: 프로필 자리의 '로그인하기' 버튼 (노란 CTA, 글자는 --text) */
+.login {
+  height: 44px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  border: 1px solid var(--accent-border);
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 3px 8px rgba(200, 185, 20, 0.3);
+}
+.login:hover {
+  background: linear-gradient(180deg, #faf68a 0%, #f5ee5e 100%);
+}
+
+.points {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 별은 금색 (노랑 글자 대비 문제 피해 살짝 진한 금색) */
+.points svg {
+  color: #f2b92b;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #fefceb 100%);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1.5px var(--accent-border);
+}
+
+/* 아바타가 사진일 때 */
+img.avatar {
+  object-fit: cover;
+}

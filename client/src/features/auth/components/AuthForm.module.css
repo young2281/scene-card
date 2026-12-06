@@ -1,0 +1,124 @@
+/* AuthForm — 로그인 · 가입 폼이 같이 씀 (입력칸 · 에러 · 버튼 · 링크) */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.input {
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent-border);
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--due);
+}
+
+/* 노란 버튼 (Nav의 로그인하기와 같은 모양) */
+.submit {
+  margin-top: 4px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent-border);
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 3px 8px rgba(200, 185, 20, 0.3);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.link {
+  align-self: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.notice {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.notice a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* "아직 계정이 없나요?" 가운데 글자 + 양옆 선 */
+/* 흰 버튼 (회원가입처럼 두 번째 선택지) */
+.secondary {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-2);
+  background: #ffffff;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.secondary:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+/* 비밀번호 칸 바로 아래 오른쪽 작은 링크 */
+.forgot {
+  align-self: flex-end;
+  margin-top: -6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.forgot:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* 로그인 ↔ 회원가입 바꾸는 한 줄 (버튼 대신 글자 링크) */
+.switch {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.switch a {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

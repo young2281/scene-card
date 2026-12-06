@@ -1,0 +1,34 @@
+/* RatingButtons — 모름(빨강) · 헷갈림(노랑) · 기억함(초록) 3칸 */
+.grades {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.grade {
+  min-height: 64px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: #ffffff;
+}
+
+.gradeLabel {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.gradeNext {
+  font-size: 12px;
+}
+
+.again { border-color: #f3b4b0; color: var(--due); }
+.again .gradeNext { color: #b85c58; }
+.hard { border-color: #e8d58a; color: #b8860b; }
+.hard .gradeNext { color: #a07d2a; }
+.good { border-color: #b5d8b6; color: var(--green); }
+.good .gradeNext { color: #2f6b33; }

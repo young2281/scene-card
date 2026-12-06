@@ -1,0 +1,53 @@
+/* AuthCard — Nav 없는 화면의 가운데 카드 틀 (화면 전체 · 카드 · 로고 · 제목) */
+/* Nav 없이 화면 전체를 쓰고, 카드를 한가운데 둠 */
+.page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 24px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 #ffffff, 0 18px 40px rgba(20, 24, 32, 0.09);
+}
+
+.brand {
+  align-self: flex-start; /* 로고만 눌리게 */
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+/* "Card" = 노란 둥근 사각 (Nav 로고와 같은 모양) */
+.accent {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 1px 7px 2px;
+  border-radius: 7px;
+  background: var(--accent);
+  transform: rotate(-3deg);
+}
+
+.title {
+  margin: 4px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* 칸이 많은 폼(처음 설정)용 */
+.wide {
+  max-width: 420px;
+}

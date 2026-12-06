@@ -1,0 +1,127 @@
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--elevated);
+}
+
+.left {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  font-size: 16px;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.avg {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.avgLabel {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.avgNum {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+
+.avgUnit {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.total {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* === 달력 (고정 셀 크기) === */
+.cal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 30px);
+  gap: 6px;
+}
+
+.grid {
+  grid-auto-rows: 30px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  font-family: var(--display);
+  font-size: 11px;
+}
+
+/* 복습량 강도: 없음(회색) → 옅은 노랑 → 진한 노랑 */
+.i0 { background: #e6e8ec; color: #b7bcc4; }
+.i1 { background: #fbf4b6; color: #8a8130; }
+.i2 { background: #f5ea6a; color: #5a5320; }
+.i3 { background: linear-gradient(180deg, #f8f38a 0%, #f2ea4e 100%); color: #000; }
+
+.future {
+  color: #b7bcc4;
+  box-shadow: inset 0 0 0 1px #dcdfe4;
+}
+
+.today {
+  box-shadow: 0 0 0 2px var(--text);
+  font-weight: 700;
+}

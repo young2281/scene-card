@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# storybook
+storybook-static
+*storybook.log
+
+# env (서버 키 · Supabase 키)
+.env

@@ -12,7 +12,8 @@
 
 .page .spinner,
 .inline .spinner,
-.pill .spinner {
+.pill .spinner,
+.card .spinner {
   color: var(--accent-border);
 }
 
@@ -79,4 +80,36 @@
   color: var(--text-2);
   font-size: 13px;
   font-weight: 600;
+}
+
+/* 화면 전체를 덮는 막 (저장하고 새로 불러오는 동안) */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(238, 240, 243, 0.55);
+  backdrop-filter: blur(2px); /* 뒤 글씨를 살짝 흐리게 */
+}
+
+/* 막 위 가운데 흰 카드: 글씨 뒤에 불투명 바탕 */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 28px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--border), 0 18px 40px rgba(20, 24, 32, 0.16);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card .spinner {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
 }

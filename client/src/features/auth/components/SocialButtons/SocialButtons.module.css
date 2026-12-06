@@ -1,0 +1,48 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px; /* 로그인 버튼과 간격만 ("또는" 줄 없음) */
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px; /* 로그인(주 버튼)보다 조금 낮게 */
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.mark {
+  font-weight: 900;
+  font-size: 15px;
+}
+
+/* 구글: 가이드의 밝은 버튼 (흰 바탕 · #747775 1px 테두리 · #1F1F1F 글씨) */
+.google {
+  background: #ffffff;
+  color: #1f1f1f;
+  border: 1px solid #747775;
+}
+
+/* 구글 G 로고: 크기 · 색은 바꾸지 않음 (가이드 규칙) */
+.logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* 네이버: 초록 바탕 + 흰 글씨 */
+.naver {
+  background: #03c75a;
+  color: #ffffff;
+  border: 1px solid #03c75a;
+}

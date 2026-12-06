@@ -1,0 +1,75 @@
+// components/Nav/Nav.tsx — 상단 메뉴 (로고 · 홈 · 내 저장소 · 검색창 · 별 · 아바타). 데이터를 모름 → props로 받음
+// 로그인 안 했으면 별 · 아바타 자리에 "로그인하기" 버튼
+import type { ReactNode } from "react";
+import { Link, NavLink, useLocation } from "react-router";
+import styles from "./Nav.module.css";
+
+type Props = {
+  loggedIn: boolean;
+  stars?: number; // 모은 별 개수
+  name?: string; // 아바타 사진이 없을 때 첫 글자를 보여 줌
+  avatar?: string; // 프로필 사진 URL, 없으면 ''
+  search?: ReactNode; // 검색창 자리 (AppLayout이 넣음)
+  section?: "home" | "library"; // 주소와 상관없이 선택된 채로 둘 탭 (공유 덱 화면에서 들어온 메뉴 유지)
+};
+
+// 선택된 탭이면 노란 테두리, 아니면 유리 테두리
+const tabClass = (on: boolean) => (on ? `${styles.link} ${styles.linkActive}` : `${styles.link} ${styles.frame}`);
+
+export function Nav({ loggedIn, stars = 0, name = "", avatar = "", search, section }: Props) {
+  const location = useLocation();
+  return (
+    <header className={styles.nav}>
+      <Link to="/" className={styles.logo}>
+        Scene<span className={styles.logoAccent}>Card</span>
+      </Link>
+
+      <nav className={styles.main} aria-label="주요 메뉴">
+        <NavLink to="/" end className={({ isActive }) => tabClass(isActive || section === "home")}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 11l9-7 9 7" />
+            <path d="M5 10v10h5v-6h4v6h5V10" />
+          </svg>
+          홈
+        </NavLink>
+        <NavLink to="/library" className={({ isActive }) => tabClass(isActive || section === "library" || location.pathname.startsWith("/decks"))}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 4v16M9 4v16" />
+            <path d="M14 4.5l4.5 15" />
+          </svg>
+          내 저장소
+        </NavLink>
+        {search}
+      </nav>
+
+      <div className={styles.right}>
+        {loggedIn ? (
+          // 별 개수 + 아바타를 한 덩어리 버튼으로: 누르면 프로필
+          <NavLink
+            to="/profile"
+            aria-label={`내 프로필 · 모은 별 ${stars}개`}
+            className={({ isActive }) =>
+              isActive ? `${styles.profile} ${styles.frame} ${styles.profileActive}` : `${styles.profile} ${styles.frame}`
+            }
+          >
+            <span className={styles.points}>
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" />
+              </svg>
+              {stars}
+            </span>
+            {avatar ? (
+              <img className={styles.avatar} src={avatar} alt="" />
+            ) : (
+              <span aria-hidden="true" className={styles.avatar}>{(name || "·").charAt(0).toUpperCase()}</span>
+            )}
+          </NavLink>
+        ) : (
+          <Link to="/login" className={styles.login}>
+            로그인하기
+          </Link>
+        )}
+      </div>
+    </header>
+  );
+}

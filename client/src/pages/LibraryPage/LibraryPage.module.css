@@ -1,0 +1,880 @@
+.layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding-top: 8px;
+  padding-bottom: 80px;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    position: static;
+  }
+}
+
+/* ===== 왼쪽: 내 저장소 목록 ===== */
+.side {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 2; /* 스크롤할 때 오른쪽 카드 목록보다 위 */
+  border-radius: 18px;
+  background: #f8f9fb; /* 불투명: 스크롤할 때 뒤 내용이 비치지 않게 (반투명 --surface 대신) */
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 #ffffff, 0 8px 20px rgba(20, 24, 32, 0.05);
+}
+
+.sideHead {
+  padding: 16px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sideTitle {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.newDeck {
+  height: 36px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--accent-border);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.specials {
+  padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 덱 종류 고르기: 홈 주제 필터처럼 한 덩어리 글래스 그룹에서 하나씩 선택 */
+.filters {
+  margin: 0 12px 8px;
+  padding: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+}
+
+.chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 15px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.chipOn {
+  color: var(--text);
+  font-weight: 700;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e8ec 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(160, 166, 176, 0.35), 0 2px 4px rgba(20, 24, 32, 0.08);
+}
+
+.deckList {
+  padding: 3px 8px 10px; /* 위 3px: 선택된 줄의 노란 테두리가 스크롤 영역에 잘리지 않게 */
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.sideRow {
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+/* 지금 보고 있는 덱: 흰 광택 + 노란 링 (홈의 선택 강조와 동일) */
+.sideRowOn {
+  background: linear-gradient(180deg, #ffffff 0%, #fefceb 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1.5px var(--accent-border);
+}
+
+.glyph {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.sideCover {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+
+.sideText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sideName {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sideMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.due {
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: rgba(229, 72, 77, 0.12);
+  color: var(--due);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ===== 오른쪽: 카드 목록 ===== */
+.main {
+  min-height: 600px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 #ffffff, 0 8px 20px rgba(20, 24, 32, 0.05);
+  overflow: hidden;
+}
+
+.offline {
+  padding: 10px 22px;
+  background: #fef7e0;
+  color: #b8860b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.offline code {
+  font-family: var(--mono);
+}
+
+.mainHead {
+  padding: 22px 22px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.headCover {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 14px;
+}
+
+.headText {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.headTitle {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+/* 이름 아래 한 줄: 주제 동그라미 + 안내 */
+.headMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 작은 글씨를 동그랗게 감싼 주제 표시 */
+.categoryPill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-2);
+  background: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.headSub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.review {
+  height: 44px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 22px;
+  border: 1px solid var(--accent-border);
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.review:hover {
+  color: #000;
+}
+
+.outline {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1px solid var(--border-2);
+  background: #ffffff;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.public {
+  border-color: #b5d8b6;
+  background: #e8f6ee;
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* 동작 막대 */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  min-height: 44px;
+  padding: 10px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.barText {
+  flex: 1 1 160px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.barText2 {
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.barWarn {
+  color: var(--due);
+}
+
+.barPinkText {
+  color: var(--text-2);
+}
+
+.barBtn {
+  height: 40px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.barDanger {
+  border-color: #f3b4b0;
+  color: var(--due);
+}
+
+.barPink {
+  padding: 0 16px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.barMain {
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--accent-border);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.barMain:disabled {
+  background: #e6e8ec;
+  border-color: transparent;
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+
+.mainDanger:not(:disabled) {
+  background: var(--due);
+  border-color: transparent;
+  color: #fff;
+}
+
+.targetPick {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 6px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.targetPick select {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+
+/* 카드 목록 */
+.cards {
+  padding: 0 22px 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.groupTitle {
+  display: block;
+  padding: 14px 4px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.empty {
+  padding: 40px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.emptyText {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.fill {
+  height: 42px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 21px;
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.card {
+  position: relative;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.cardSel {
+  background: linear-gradient(180deg, #ffffff 0%, #fefceb 100%);
+  box-shadow: inset 0 0 0 1.5px var(--accent-border);
+}
+
+.cardDel {
+  background: #fdecec;
+  box-shadow: inset 0 0 0 1.5px #f3b4b0;
+}
+
+.cardRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.check {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 2px var(--text-dim);
+}
+
+.checkOn {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.checkRed {
+  background: var(--due);
+  box-shadow: none;
+}
+
+.checkGreen {
+  background: var(--green);
+  box-shadow: none;
+}
+
+.thumb {
+  position: relative;
+  width: 112px;
+  height: 63px;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.time {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(20, 24, 32, 0.72);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 10px;
+}
+
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.en {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.ko {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.memo {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.tag {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.round,
+.more {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  color: var(--text);
+}
+
+.round {
+  border: 1px solid var(--border);
+  background: #ffffff;
+}
+
+.roundOn {
+  background: linear-gradient(180deg, #f8f36e 0%, #f2ea4e 100%);
+  border-color: var(--accent-border);
+  color: #000;
+}
+
+.more {
+  border: 0;
+  background: transparent;
+}
+
+.moreOn {
+  background: var(--elevated);
+}
+
+.menu {
+  position: fixed; /* 패널(overflow:hidden) 밖 최상위 레이어로 띄워 안 잘리게. top/left 는 JS가 버튼 위치로 지정 */
+  z-index: 50;
+  width: 200px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 36px rgba(20, 24, 32, 0.14);
+}
+
+.menuItem {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.menuItem:hover {
+  background: var(--elevated);
+}
+
+.menuDanger {
+  color: var(--due);
+}
+
+/* ===== 모달 안 ===== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  outline: none;
+  resize: none;
+}
+
+.field:focus {
+  border-color: var(--accent-border);
+}
+
+.fieldDash {
+  border-style: dashed;
+  background: transparent;
+}
+
+.fieldName {
+  height: 44px;
+  border-color: var(--border);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.times {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash {
+  color: var(--text-dim);
+}
+
+.timeField {
+  flex: 1;
+  height: 42px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.timeField input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 15px;
+  outline: none;
+}
+
+.pickList {
+  margin: 0 -8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pickRow {
+  min-height: 52px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.pickRow:hover {
+  background: var(--elevated);
+}
+
+.pickCover {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.pickName {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pickName small {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.quote {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.warn {
+  margin: 0;
+  font-size: 13px;
+  color: var(--due);
+  line-height: 1.6;
+}
+
+.imageRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.coverPick {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1px dashed var(--border-2);
+  background: #ffffff;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.fileHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.imageText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.imageText small {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.smallBtn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.deckDelete {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--due);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 재생할 수 없을 때 카드 글 아래에 뜨는 안내 */
+.playError {
+  font-size: 12px;
+  color: var(--due);
+}
+
+.playError a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* 카드별 복습 상태: 평소엔 회색 날짜, 복습할 차례면 핑크 */
+.reviewNext {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.reviewDue {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--due);
+}
+
+
+/* 좁은 화면(한 줄 배치)에선 왼쪽 목록을 위에 고정하지 않음 (.side 규칙보다 뒤에 있어야 적용됨) */
+@media (max-width: 860px) {
+  .side {
+    position: static;
+  }
+}
+
+/* ===== 12/4: 공개 전 주제 고르기 ===== */
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.topicsLabel {
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.topics .chip {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.topics .chipOn {
+  border-color: transparent;
+}
+
+/* 주제 없이 공개된 덱: 눈에 띄게 */
+.needTopic {
+  border-color: var(--due);
+  color: var(--due);
+}

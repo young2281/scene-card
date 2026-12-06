@@ -1,0 +1,27 @@
+/* ThumbPlayer — 썸네일 칸을 가득 채우고, 큰 플레이어를 칸 크기로 축소해서 보여 줌 */
+.box {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #000;
+  box-shadow: inset 0 0 0 2px var(--pink); /* 재생 중 표시 테두리 */
+}
+
+.holder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0; /* 왼쪽 위 기준으로 축소 */
+  pointer-events: none; /* 작은 화면을 잘못 눌러 영상 사이트로 넘어가지 않게. 멈춤은 옆의 ■ 버튼으로 */
+}
+
+/* 테두리를 영상 위에 한 번 더 그림 (iframe이 덮으니까) */
+.box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--pink);
+  pointer-events: none;
+}

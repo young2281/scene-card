@@ -1,0 +1,36 @@
+// features/cards/components/CardRow/CardRow.tsx — 카드 한 줄 (썸네일 · 문장 · 해석 · 메모). 저장소 · 내 덱 · 공유 덱에서 같이 씀
+// 체크 · 재생 플레이어 · 버튼은 쓰는 페이지가 lead · media · action 자리에 넣음 (화면마다 다르니까)
+import type { ReactNode } from "react";
+import type { Card } from "../../types";
+import { formatClock } from "../../../../lib/time";
+import styles from "./CardRow.module.css";
+
+type Props = {
+  card: Pick<Card, "videoId" | "original" | "translation" | "memo" | "startSeconds">; // 공유 덱 카드도 들어오게 필요한 칸만
+  lead?: ReactNode; // 맨 앞에 넣을 것 (고르기 모드 체크 표시)
+  media?: ReactNode; // 썸네일 자리에 넣을 것 (재생 중인 플레이어)
+  extra?: ReactNode; // 해석 아래 덧붙일 줄 (복습 날짜 · 속한 덱)
+  action?: ReactNode; // 오른쪽 끝 버튼들
+};
+
+export function CardRow({ card, lead, media, extra, action }: Props) {
+  return (
+    <div className={styles.row}>
+      {lead}
+      <div
+        className={styles.thumb}
+        style={{ backgroundImage: `url(https://img.youtube.com/vi/${card.videoId}/mqdefault.jpg)` }} // 유튜브 썸네일
+      >
+        {media}
+        <span className={styles.time}>{formatClock(card.startSeconds)}</span>
+      </div>
+      <div className={styles.text}>
+        <span className={styles.en}>{card.original}</span>
+        {card.translation && <span className={styles.ko}>{card.translation}</span>}
+        {card.memo && <span className={styles.memo}>메모 · {card.memo}</span>}
+        {extra}
+      </div>
+      {action}
+    </div>
+  );
+}
