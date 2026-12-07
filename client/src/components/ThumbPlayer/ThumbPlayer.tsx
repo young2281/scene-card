@@ -5,6 +5,7 @@
 // 부모(썸네일 칸)는 position: relative 여야 하고, 이 컴포넌트는 그 칸을 가득 채움
 import { useEffect, useRef } from "react";
 import { LOAD_FAILED, hideCaptions, loadYouTubeApi, playbackErrorMessage, type YTPlayer } from "../../lib/youtube";
+import { toLoadArgs } from "../../lib/sceneRange"; // 12/8: 저장한 구간을 소수 그대로
 import styles from "./ThumbPlayer.module.css";
 
 // YouTube는 플레이어를 200×200px 이상으로 쓰라고 함 → 12/7: 축소 없이 칸 크기 그대로 (칸이 200px 이상이어야 함)
@@ -92,8 +93,8 @@ export function ThumbPlayer({ videoId, start, end, onEnd, onError, muted = false
           height: box.current?.clientHeight || BASE_H,
           videoId,
           playerVars: {
-            start: Math.floor(start), // 구간 시작
-            end: Math.ceil(end), // 구간 끝
+            // start: Math.floor(start), end: Math.ceil(end), ← 12/8 주석: 정수만 받아서 최대 1초씩 넓게 재생됨
+            start: Math.floor(start), // 처음 불러올 때 대략 그 근처부터 (정확한 구간은 onReady의 loadVideoById가 정함)
             autoplay: 1,
             controls: 0, // 조작 버튼 숨김 (멈춤은 옆의 ■ 버튼으로)
             disablekb: 1,
@@ -112,7 +113,8 @@ export function ThumbPlayer({ videoId, start, end, onEnd, onError, muted = false
               if (mutedRef.current) e.target.mute(); // 준비되는 사이에 바뀐 값도 반영
               else e.target.unMute();
               hideCaptions(e.target); // 자막 끄기
-              e.target.playVideo();
+              // e.target.playVideo(); ← 12/8 주석
+              e.target.loadVideoById(toLoadArgs(videoId, start, end)); // 저장한 소수 구간으로 다시 불러와 바로 재생 · endSeconds에서 ENDED
             },
             onStateChange: (e) => {
               if (e.data === 1) hideCaptions(e.target); // 재생 시작 → 자막 모듈이 다시 올라올 수 있어서 한 번 더
