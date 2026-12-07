@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "auth:check": "tsx scripts/check-auth.ts",
     "auth:setup-naver": "tsx scripts/setup-naver-oidc.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "jest"
   },
   "keywords": [],
   "author": "",
