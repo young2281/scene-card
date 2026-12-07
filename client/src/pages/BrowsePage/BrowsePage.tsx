@@ -3,9 +3,11 @@
 // 로그인 없이도 열림. 로그인했으면 이미 저장한 덱에 "저장함" 표시
 import { useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
+import { BackLink } from "../../components/BackLink"; // 12/8: 덱 화면과 같은 ‹ 버튼
 import { Loading } from "../../components/Loading";
 import { useAuth } from "../../features/auth/useAuth";
 import { PublicDeckTile } from "../../features/decks/components/PublicDeckTile/PublicDeckTile";
+import { SearchBox } from "../../features/decks/components/SearchBox/SearchBox"; // 12/7 B안: Nav 대신 여기서 검색어 바꿈
 import { usePublicDecks } from "../../features/decks/hooks/useDecks";
 import { useSavedDeckIds } from "../../features/decks/hooks/useSavedDeckIds";
 import { CATEGORIES, type Category } from "../../lib/categories";
@@ -27,7 +29,14 @@ export function BrowsePage() {
 
   return (
     <div className={styles.page}>
+      {/* 12/8: 검색은 홈 칩 줄에서만 열리니까 늘 홈으로 (navigate(-1)이 아니라서 링크로 바로 들어와도 사이트 밖으로 안 나감) */}
+      <BackLink to="/" label="홈" />
       <h1 className={styles.title}>‘{q}’ 검색 결과</h1>
+
+      {/* 12/7 B안: 검색창 (지금 검색어가 채워진 채로 · 결과 화면이라 강조) */}
+      <div className={styles.searchRow}>
+        <SearchBox key={q} initial={q} active />
+      </div>
 
       {/* 주제 필터 + 정렬 */}
       <div className={styles.controls}>

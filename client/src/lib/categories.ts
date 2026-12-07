@@ -9,3 +9,6 @@ export const CATEGORIES = [
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number]["value"];
+
+// 12/7: 주제 값("movie") → 화면 이름("영화·드라마"). 없거나 모르는 값이면 undefined (덱 칸 주제 칩 · 저장소 머리말이 같이 씀)
+export const categoryLabel = (v?: string | null) => CATEGORIES.find((c) => c.value === v)?.label;

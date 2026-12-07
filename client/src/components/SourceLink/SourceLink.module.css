@@ -1,0 +1,12 @@
+/* SourceLink — 작고 연한 글자 링크 (눈에 덜 띄게, 올리면 진하게 + 밑줄) */
+.source {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.source:hover {
+  color: var(--text);
+  text-decoration: underline;
+}

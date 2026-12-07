@@ -24,7 +24,7 @@ import {
 } from "../../features/decks/hooks/useDeckMutations";
 import { deckKeys } from "../../features/decks/queryKeys";
 import type { MyDeckItem } from "../../features/decks/types";
-import { CATEGORIES } from "../../lib/categories";
+import { CATEGORIES, categoryLabel } from "../../lib/categories";
 import { track } from "../../lib/busy";
 import { coverBackground } from "../../lib/cover";
 import { CoverError, resizeCover } from "../../lib/image";
@@ -183,7 +183,7 @@ export function LibraryPage() {
   const isEmpty = groups.every((g) => g.cards.length === 0);
 
   // 머리말: 이름 + 그 아래 한 줄(주제 동그라미 · 안내). 주제가 없는 덱은 동그라미 없음
-  const categoryLabel = (v?: string | null) => CATEGORIES.find((c) => c.value === v)?.label;
+  // const categoryLabel = (v?: string | null) => CATEGORIES.find((c) => c.value === v)?.label; ← 12/7 주석: lib/categories의 공용 함수로
   const head: { title: string; category?: string; sub: string; cover: CSSProperties } = current
     ? {
         title: current.deck.title,
@@ -568,6 +568,7 @@ export function LibraryPage() {
                   >
                     <CardRow
                       card={c}
+                      hideThumbNarrow // 12/8: 좁을 때 썸네일 숨김 (재생은 오른쪽 ▶)
                       lead={
                         selectable && (
                           <span className={isSel ? `${styles.check} ${red ? styles.checkRed : styles.checkOn}` : styles.check}>

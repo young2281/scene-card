@@ -60,3 +60,10 @@
     height: 48px;
   }
 }
+
+/* 12/8: 저장소(hideThumbNarrow)만 좁으면 썸네일을 숨겨 문장에 너비를 다 줌 · 재생은 오른쪽 ▶ */
+@media (max-width: 520px) {
+  .thumbHideNarrow {
+    display: none;
+  }
+}

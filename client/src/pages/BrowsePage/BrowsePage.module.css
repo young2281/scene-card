@@ -12,6 +12,16 @@
   letter-spacing: -0.02em;
 }
 
+/* 12/7 B안: 검색 결과 화면 검색창 */
+.searchRow {
+  display: flex;
+  max-width: 520px;
+}
+
+.searchRow > form {
+  margin-left: 0;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -57,7 +67,9 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  /* grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); ← 12/7 주석 */
+  grid-template-columns: repeat(auto-fill, minmax(min(356px, 100%), var(--player-w))); /* 12/7: 홈 덱 칸과 같은 너비 (index.css) */
+  justify-content: start;
   gap: 14px;
 }
 

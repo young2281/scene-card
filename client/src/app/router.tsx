@@ -22,6 +22,7 @@ import { NotFoundPage } from "../pages/NotFoundPage/NotFoundPage";
 import { AuthCallbackPage } from "../pages/AuthCallbackPage/AuthCallbackPage";
 import { MyDeckPage } from "../pages/MyDeckPage/MyDeckPage";
 import { WordsPage } from "../pages/WordsPage/WordsPage";
+import { WordsGuest } from "../pages/WordsPage/WordsGuest";
 import { LibraryGuest } from "../pages/LibraryPage/LibraryGuest";
 import { ExtensionPage } from "../pages/ExtensionPage/ExtensionPage";
 import { PrivacyPage } from "../pages/PrivacyPage/PrivacyPage";
@@ -54,12 +55,15 @@ export const router = createBrowserRouter([
         children: [{ path: "/library", element: <LibraryPage /> }],
       },
       {
+        element: <RequireAuth guest={<WordsGuest />} />, // 단어장: 로그아웃이면 로그인 화면 대신 빈 단어장 + 로그인 버튼 (12/7)
+        children: [{ path: "/words", element: <WordsPage /> }], // 형광펜으로 칠한 표현 모음
+      },
+      {
         element: <RequireAuth />, // 여기부터 로그인 필요 + 처음 설정 전이면 /welcome으로
         children: [
           { path: "/decks/:deckId", element: <DeckPage /> },
           { path: "/my/decks/:deckId", element: <MyDeckPage /> }, // 내 덱 상세 (공유 덱과 같은 화면, 12/6)
           { path: "/profile", element: <ProfilePage /> },
-          { path: "/words", element: <WordsPage /> }, // 단어장 (형광펜으로 칠한 표현, 12/7)
           {
             element: <RequireAdmin />, // 여기부터 관리자만
             children: [{ path: "/admin", element: <AdminPage /> }],

@@ -1,0 +1,110 @@
+/* HScroll — 한 줄 가로 스크롤 (12/7) */
+
+/* 그림자 선 · 화살표를 줄 위에 겹치려고 감쌈 (스크롤과 같이 움직이지 않게 바깥에 둠) */
+.wrap {
+  position: relative;
+  /* 12/7: 그림자 높이 계산용. 줄 위아래 여백(.row padding)과 덱 칸 모서리 둥글기
+     (PublicDeckTile .tile · HomePage .tile 둘 다 border-radius 20px)와 같게 맞춰 둠 */
+  --hs-pad: 4px;
+  --tile-r: 20px;
+}
+
+.row {
+  display: grid;
+  grid-auto-flow: column; /* 아래로 안 내려가고 옆으로만 */
+  grid-auto-columns: min(var(--player-w), 85%); /* 칸 너비 고정 (폰에선 화면의 85% → 다음 칸이 살짝 보임) */
+  gap: 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain; /* 가로 스크롤 끝에서 브라우저 뒤로가기 제스처로 안 넘어가게 */
+  scroll-snap-type: x proximity; /* 넘기다 멈추면 칸 시작에 가볍게 맞춤 */
+  /* padding: 4px 2px 10px; scrollbar-width: thin; ← 12/7 주석 (스크롤바 숨김) */
+  padding: var(--hs-pad) 2px; /* 칸 그림자가 잘리지 않게 */
+  scrollbar-width: none; /* Firefox: 스크롤바 숨김 (스크롤은 그대로: 트랙패드 · 터치 · Shift+휠 · 화살표) */
+}
+
+.row::-webkit-scrollbar {
+  display: none; /* Chrome · Safari: 스크롤바 숨김 */
+}
+
+.cell {
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex; /* 안의 덱 칸이 높이를 꽉 채우게 */
+}
+
+.cell > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 12/7 주석: 잘린 쪽을 투명하게(mask) → 흰 카드가 빛바래 눈부심 → B안(그림자 선 + 화살표)으로 바꿈
+.fadeRight { mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
+.fadeLeft { mask-image: linear-gradient(to right, transparent, #000 64px); }
+.fadeBoth { mask-image: linear-gradient(to right, transparent, #000 64px, #000 calc(100% - 64px), transparent); }
+*/
+
+/* 잘린 경계의 얇은 회색 그림자 한 줄 (스크롤바 위까지만) */
+/* 12/7: 줄 전체 높이면 카드 위아래로 튀어나옴 → (18px · 24px · 0.08)은 너무 작고 흐림
+   → 덱 칸의 "평평한 옆면"만: 위아래 = 줄 여백 + 모서리 둥글기 (둥근 부분이 끝나는 곳부터 다시 시작하는 곳까지) */
+.shade {
+  position: absolute;
+  /* top · bottom: calc(var(--hs-pad) + var(--tile-r)); ← 12/7 주석 (모서리에 딱 맞추니 오히려 짧아 보여서) */
+  /* top · bottom: calc(var(--hs-pad) + var(--tile-r) * 0.4); ← 12/8 주석: 칩 줄처럼 덱 칸 테두리 안에 꽉 차게 */
+  top: calc(var(--hs-pad) + 1px); /* 줄 여백(4px) + 칸 테두리(1px) 안쪽 → 덱 칸 높이와 같음 */
+  bottom: calc(var(--hs-pad) + 1px);
+  width: 32px;
+  pointer-events: none; /* 아래 카드를 누를 수 있게 */
+}
+
+.shadeRight {
+  /* 12/8: 기본 = 칸 중간이 잘림 → 잘린 칸엔 오른쪽 테두리가 없으니 가장자리 끝까지 일자 | */
+  right: 0;
+  border-radius: 0;
+  background: linear-gradient(to right, rgba(20, 24, 32, 0), rgba(20, 24, 32, 0.12));
+}
+
+.shadeLeft {
+  left: 0; /* 12/8: 기본 일자 | (위 .shadeRight와 같음) */
+  border-radius: 0;
+  background: linear-gradient(to left, rgba(20, 24, 32, 0), rgba(20, 24, 32, 0.12));
+}
+
+/* 12/8: 칸 끝이 가장자리에 맞았을 때만 → 테두리 안(줄 옆 여백 2 + 테두리 1)으로 들이고 덱 칸 모서리처럼 둥글게 ) ( */
+.shadeRight.round {
+  right: 3px;
+  border-radius: 0 calc(var(--tile-r) - 1px) calc(var(--tile-r) - 1px) 0;
+}
+
+.shadeLeft.round {
+  left: 3px;
+  border-radius: calc(var(--tile-r) - 1px) 0 0 calc(var(--tile-r) - 1px);
+}
+
+/* 12/7: 흰 동그라미 화살표(38px · 테두리 · 그림자) → 꺾쇠만. 누르는 영역은 32×48로 넉넉하게 */
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  /* color: var(--text-2); filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95)); ← 12/7 주석 (잘 안 보여서 → 흰 꺾쇠 + 검은 테두리, 색은 SVG에) */
+  opacity: 0.9;
+  cursor: pointer;
+}
+
+.arrow:hover {
+  opacity: 1;
+}
+
+.arrowRight {
+  right: 4px;
+}
+
+.arrowLeft {
+  left: 4px;
+}

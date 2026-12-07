@@ -6,7 +6,8 @@
 }
 
 .bar {
-  height: 44px;
+  /* height: 44px; ← 12/7: 바깥에서 --search-h로 바꿀 수 있게 (홈 칩 줄은 칩과 같은 36px) */
+  height: var(--search-h, 44px);
   padding: 0 5px 0 16px;
   display: flex;
   align-items: center;
@@ -74,7 +75,8 @@
 }
 
 .go {
-  height: 34px;
+  /* height: 34px; ← 12/7: 검색창이 낮아지면(36px) 같이 줄게 */
+  height: calc(var(--search-h, 44px) - 10px);
   padding: 0 14px;
   flex-shrink: 0;
   border: 0;

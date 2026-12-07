@@ -5,6 +5,7 @@
 // 오른쪽 아래 ＋/✓(action)는 페이지가 채움 → 이 기능이 cards · decks를 import 안 해도 됨
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { SourceLink } from "../../../../components/SourceLink"; // 12/8: 원본 영상 링크
 import { ThumbPlayer } from "../../../../components/ThumbPlayer";
 import { youtubeLink, youtubeThumb } from "../../../../lib/youtube";
 import type { SceneItem } from "../../types";
@@ -51,6 +52,7 @@ export function SceneTile({ scene, playing, failed, action, linkState, onPlay, o
           )}
         </Link>
         <div className={styles.buttons}>
+          {/* {!failed && <SourceLink videoId={scene.videoId} start={scene.startSeconds} />} ← 12/8 주석: 버튼 줄 → 아래 따로 한 줄로 */}
           {!failed && (
             <button
               type="button"
@@ -64,7 +66,21 @@ export function SceneTile({ scene, playing, failed, action, linkState, onPlay, o
           )}
           {action}
         </div>
+        {/* 12/8: 출처 — 덱 이름 줄 오른쪽 (버튼 아래 칸, .row grid). 글 링크 밖이라 <a> 안에 <a>가 아님
+            재생 실패면 위 "유튜브에서 보기"가 같은 역할이라 숨김 */}
+        {!failed && (
+          <span className={styles.source}>
+            <SourceLink videoId={scene.videoId} start={scene.startSeconds} label="YouTube" /> {/* 12/8: 칸이 좁아서 "원본" 뺌 → "YouTube ↗" */}
+          </span>
+        )}
       </div>
+
+      {/* 12/8 주석: 따로 한 줄 → 덱 이름 줄 오른쪽으로
+      {!failed && (
+        <div className={styles.sourceRow}>
+          <SourceLink videoId={scene.videoId} start={scene.startSeconds} />
+        </div>
+      )} */}
     </article>
   );
 }

@@ -42,13 +42,41 @@
 /* (12/7 주석) 영상 위에 올리던 ▶ · 🔇 · 실패 안내 · ＋/✓ → 유튜브 규정(플레이어 위 덮기 금지) 때문에 아래 글 줄로 옮김 */
 
 /* 영상 아래 줄: 글(왼쪽, 누르면 덱) + 버튼(오른쪽) */
+/* 12/8: flex → grid. 왼쪽 = 글(문장 · 덱 이름, 두 줄 칸을 다 씀) / 오른쪽 위 = ▶ · ＋, 오른쪽 아래 = YouTube 원본 ↗ (덱 이름 줄과 맞춤) */
 .row {
-  display: flex;
+  /* display: flex; ← 12/8 주석 */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "text buttons"
+    "text source";
   align-items: flex-start;
   gap: 8px;
   padding: 10px 10px 12px 12px;
   border-top: 1px solid var(--border);
 }
+
+.row > .text {
+  grid-area: text;
+}
+
+.row > .buttons {
+  grid-area: buttons;
+  justify-self: end;
+}
+
+.source {
+  grid-area: source;
+  align-self: end; /* 덱 이름 줄(글의 맨 아래)과 같은 높이 */
+  justify-self: end;
+  line-height: 1; /* 덱 이름(12px)과 아랫선 맞춤 */
+}
+
+/* 12/8 주석: 따로 한 줄일 때 쓰던 것
+.sourceRow {
+  margin-top: -6px;
+  padding: 0 12px 10px;
+} */
 
 .buttons {
   display: flex;

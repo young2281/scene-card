@@ -1,4 +1,5 @@
-// features/decks/components/SearchBox/SearchBox.tsx — 공유 덱 검색창. Nav 가운데에 들어감
+// features/decks/components/SearchBox/SearchBox.tsx — 공유 덱 검색창
+// 12/7 (B안): Nav 가운데 → 홈 주제 칩 줄(🔍로 펼침) · 검색 결과 화면 칩 줄 앞으로 옮김
 // 누르면 아래에 상자가 열림: 입력 없음 → 최근 검색, 입력 있음 → 맞는 공유 덱 미리 보기
 // Enter 또는 "찾기" → /browse?q=검색어 (검색 결과 화면, 빈 검색어는 무시), 덱을 누르면 → /browse/:deckId
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
@@ -12,17 +13,21 @@ import { Avatar } from "../../../../components/Avatar";
 type Props = {
   initial?: string; // 처음 채워 둘 검색어 (결과 화면에서 지금 검색어)
   active?: boolean; // 결과 화면에 있는 동안 강조
+  autoFocus?: boolean; // 12/7: 홈에서 🔍로 펼치자마자 바로 입력하게
 };
 
 const MAX_RESULTS = 6;
 const BACK_LABELS: Record<string, string> = { "/": "홈", "/library": "내 저장소", "/browse": "검색 결과" };
 
-export function SearchBox({ initial = "", active = false }: Props) {
+export function SearchBox({ initial = "", active = false, autoFocus = false }: Props) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const inputRef = useRef<HTMLInputElement>(null);
   const composing = useRef(false); // 한글 조합 중인지 (조합 중 Enter는 검색으로 안 침)
   const listId = useId();
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus(); // 처음 그려질 때 한 번만
+  }, [autoFocus]);
 
   const [text, setText] = useState(initial);
   const [open, setOpen] = useState(false);

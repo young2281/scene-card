@@ -4,6 +4,8 @@
 // 구간이 바뀌면 쓰는 쪽이 key를 바꿔서 새로 그려야 함
 import { useEffect, useRef, useState } from "react";
 import { LOAD_FAILED, hideCaptions, loadYouTubeApi, playbackErrorMessage, youtubeLink, type YTPlayer } from "../../lib/youtube";
+import { SourceLink } from "../SourceLink"; // 12/8: 원본 영상 링크
+import { toLoadArgs } from "../../lib/sceneRange"; // 12/8: 저장한 구간을 소수 그대로
 import { formatClock } from "../../lib/time";
 import styles from "./ScenePlayer.module.css";
 
@@ -15,9 +17,10 @@ type Props = {
   chip?: boolean; // 아래 "구간 재생" 버튼을 보일지 (기본 보임)
   autoplay?: boolean; // 처음부터 바로 재생 (버튼을 누른 직후에 만들어질 때만)
   onEnd?: () => void; // 구간이 끝났을 때 (썸네일로 돌아온 뒤)
+  source?: boolean; // 12/8: 플레이어 아래 "YouTube 원본 ↗" (재생 모달에서 켬)
 };
 
-export function ScenePlayer({ videoId, start, end, compact = false, chip = true, autoplay = false, onEnd }: Props) {
+export function ScenePlayer({ videoId, start, end, compact = false, chip = true, autoplay = false, onEnd, source = false }: Props) {
   const [playing, setPlaying] = useState(autoplay);
   const [error, setError] = useState(""); // 재생할 수 없을 때 사유
   const holder = useRef<HTMLDivElement>(null);
@@ -54,8 +57,8 @@ export function ScenePlayer({ videoId, start, end, compact = false, chip = true,
           height: 360,
           videoId,
           playerVars: {
-            start: Math.floor(start),
-            end: Math.ceil(end),
+            // start: Math.floor(start), end: Math.ceil(end), ← 12/8 주석: 정수만 받아서 최대 1초씩 넓게 재생됨
+            start: Math.floor(start), // 처음 불러올 때 대략 그 근처부터 (정확한 구간은 onReady의 loadVideoById가 정함)
             autoplay: 1,
             controls: 0,
             rel: 0,
@@ -69,7 +72,8 @@ export function ScenePlayer({ videoId, start, end, compact = false, chip = true,
           events: {
             onReady: (e) => {
               hideCaptions(e.target); // 자막 끄기
-              e.target.playVideo();
+              // e.target.playVideo(); ← 12/8 주석
+              e.target.loadVideoById(toLoadArgs(videoId, start, end)); // 저장한 소수 구간으로 다시 불러와 바로 재생 · endSeconds에서 ENDED
             },
             onStateChange: (e) => {
               if (e.data === 1) hideCaptions(e.target); // 재생이 시작되면 자막 모듈이 다시 올라올 수 있어서 한 번 더
@@ -133,6 +137,9 @@ export function ScenePlayer({ videoId, start, end, compact = false, chip = true,
           <span className={styles.chipLabel}>{playing ? "재생 중" : "구간 재생"}</span>
         </button>
       )}
+
+      {/* 12/8: 출처 — 원본 영상을 그 장면 시각부터 새 탭으로 */}
+      {source && <SourceLink videoId={videoId} start={start} />} {/* "YouTube 원본 ↗" (12/8: 이전 "출처: YouTube에서 이 장면 보기") */}
     </div>
   );
 }

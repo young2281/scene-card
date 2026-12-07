@@ -1,6 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
+  /* === 영상 크기 기준 (12/7) ===
+     목록(장면 둘러보기 · 덱 칸)과 모달(장면 재생 · 카드 수정)의 너비를 이 값 하나로 통일. 복습 화면은 크게 따로
+     16:9 → 380×214. 유튜브 임베드 최소 200×200을 넘음 (356px 미만이면 높이 200 미만이라 안 됨) */
+  --player-w: 380px;
+
   /* === 배경 (라이트 · 그레이 · 글래스) === */
   --bg: #eef0f3;
   --surface: rgba(255, 255, 255, 0.55);

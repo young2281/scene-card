@@ -12,14 +12,15 @@ type Props = {
   media?: ReactNode; // 썸네일 자리에 넣을 것 (재생 중인 플레이어)
   extra?: ReactNode; // 해석 아래 덧붙일 줄 (복습 날짜 · 속한 덱)
   action?: ReactNode; // 오른쪽 끝 버튼들
+  hideThumbNarrow?: boolean; // 12/8: 좁을 때 썸네일 숨김 (재생 ▶가 오른쪽에 따로 있는 저장소만. 덱 화면은 썸네일 위에 ▶가 있어서 안 씀)
 };
 
-export function CardRow({ card, lead, media, extra, action }: Props) {
+export function CardRow({ card, lead, media, extra, action, hideThumbNarrow = false }: Props) {
   return (
     <div className={styles.row}>
       {lead}
       <div
-        className={styles.thumb}
+        className={hideThumbNarrow ? `${styles.thumb} ${styles.thumbHideNarrow}` : styles.thumb}
         style={{ backgroundImage: `url(https://img.youtube.com/vi/${card.videoId}/mqdefault.jpg)` }} // 유튜브 썸네일
       >
         {media}

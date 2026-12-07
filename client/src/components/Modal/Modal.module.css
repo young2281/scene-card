@@ -12,7 +12,7 @@
 
 .panel {
   width: 100%;
-  max-width: 420px;
+  max-width: calc(var(--player-w) + 40px); /* 12/7: 안쪽 영상 = --player-w (좌우 여백 20씩). 값은 전과 같은 420px */
   max-height: calc(100% - 32px);
   overflow-y: auto;
   overflow-x: hidden; /* 안쪽이 넓어도 가로 스크롤 안 생기게 */

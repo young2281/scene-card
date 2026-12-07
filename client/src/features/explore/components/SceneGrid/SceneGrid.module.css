@@ -3,6 +3,11 @@
   display: grid;
   /* grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); ← 12/7 주석 */
   /* 12/7: 칸 최소 356px → 16:9 영상 높이 200px 이상 (유튜브 플레이어 최소 200×200). 화면이 356px보다 좁으면 그 폭 그대로 */
+  /* grid-template-columns: repeat(auto-fill, minmax(min(356px, 100%), 1fr)); ← 12/7 주석 (넓은 화면에서 영상이 너무 커짐) */
+  /* 12/7: 칸 너비 356~420px로 고정 → 넓은 화면에서도 영상이 장면 재생 모달(약 370px)과 비슷한 크기 */
+  /* grid-template-columns: repeat(auto-fill, minmax(min(356px, 100%), var(--player-w))); ← 12/7 주석 (오른쪽이 비어서)
+  justify-content: start; */
+  /* 12/7: 칸 최소 356px(유튜브 최소 높이 200) · 남는 폭은 칸들이 나눠 가져서 줄을 꽉 채움 (데스크톱 약 356~470px) */
   grid-template-columns: repeat(auto-fill, minmax(min(356px, 100%), 1fr));
   gap: 14px;
 }

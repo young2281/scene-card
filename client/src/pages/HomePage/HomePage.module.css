@@ -220,7 +220,81 @@
   background: transparent;
 }
 
+/* 12/8: 지난날 안 한 날 = 회색 점선 + 회색 채움 (노랑은 한 날 · 오늘에만, 비어 보이지 않게) */
+.dayMissed {
+  border: 1.5px dashed rgba(140, 146, 156, 0.6);
+  background: rgba(160, 166, 176, 0.22); /* .dotOk와 같은 회색 계열, 더 연하게 */
+}
+
 /* === 주제 필터 (한 덩어리 글래스 그룹) === */
+/* 12/7 B안: [🔍 또는 검색창 + ✕] + 주제 칩을 한 줄에. 좁으면 칩이 다음 줄로 */
+.filterBar {
+  display: flex;
+  /* flex-wrap: wrap; ← 12/7 주석: 🔍와 칩이 따로 줄바꿈돼서 → 한 줄 고정, 칩만 가로 스크롤 */
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 펼친 검색창 + ✕ */
+.searchWrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(380px, 100%);
+  --search-h: 36px; /* 12/7: 검색창 높이 = 주제 칩 묶음 높이(30 + 위아래 3) */
+  animation: searchOpen 0.18s ease-out; /* 🔍 자리에서 옆으로 넓어지는 느낌 */
+}
+
+.searchWrap > form {
+  margin-left: 0; /* SearchBox 기본 왼쪽 여백(Nav용) 풀기 */
+  max-width: none;
+}
+
+@keyframes searchOpen {
+  from {
+    width: 44px;
+    opacity: 0.4;
+  }
+}
+
+/* 🔍 · ✕ 동그란 버튼 (Nav 아이콘 버튼과 같은 유리 모양) */
+.searchToggle {
+  flex-shrink: 0;
+  /* width: 40px; height: 40px; ← 12/7 주석: 칩 묶음(36px)보다 커 보여서 */
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text-2);
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px var(--glass-border), 0 1px 2px rgba(20, 24, 32, 0.06);
+  cursor: pointer;
+}
+
+.searchToggle:hover {
+  color: var(--text);
+}
+
+/* 12/7: 칩 묶음이 남은 폭만 쓰게 (min-width: 0이 있어야 줄어들면서 스크롤이 생김) */
+.chipRow {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .searchWrap {
+    /* width: 100%; ← 12/7 주석: 폰에서 펼치면 칩을 아래 줄로 보내던 것 */
+    flex: 1; /* 폰: 펼치면 검색창이 한 줄을 다 씀 */
+    width: auto;
+  }
+
+  .filterBarOpen .chipRow {
+    display: none; /* 검색 펼친 동안 칩은 잠깐 숨김 · ✕ 누르면 다시 나옴 */
+  }
+}
 /* === 섹션 (패널 없이 열린 구성) === */
 .panel {
   display: flex;
@@ -277,9 +351,13 @@
 }
 
 /* === 덱 카드 그리드 === */
+/* 12/7: 홈 덱 섹션은 components/HScroll(한 줄 가로 스크롤)로 바뀜 → .grid는 지금 안 씀 (기록용으로 남김) */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  /* grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); ← 12/7 주석 */
+  /* 12/7: 장면 카드(SceneGrid)와 같은 칸 너비 → 덱 · 장면 · 재생 모달이 같은 크기 (기준은 index.css --player-w) */
+  grid-template-columns: repeat(auto-fill, minmax(min(356px, 100%), var(--player-w)));
+  justify-content: start; /* 칸 너비가 고정이라 남는 공간은 오른쪽에 */
   gap: 14px;
 }
 
@@ -304,7 +382,8 @@
 
 .cover {
   position: relative;
-  height: 124px;
+  /* height: 124px; ← 12/7 주석 (너비가 늘면 유튜브 썸네일 위아래가 잘림) */
+  aspect-ratio: 16 / 9; /* 12/7: 영상과 같은 비율 → 썸네일 안 잘림 · 장면 카드 영상과 같은 높이 */
   border-radius: 12px;
   overflow: hidden;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(150, 156, 166, 0.25);
@@ -355,6 +434,15 @@
 }
 
 /* 복습 밀림: 빨간 점만 표시 */
+/* 12/7: 내 덱 칸 "복습할 카드 N장"을 표지 위 칩 → 메타 줄 글자로 (점은 .dueOn::before 그대로) */
+.dueText {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
 .dueOn::before {
   content: '';
   width: 6px;
@@ -450,4 +538,56 @@
   color: #000;
   font-size: 14px;
   font-weight: 700;
+}
+
+/* 12/7: 주제 칩 — 작은 회색 알약, 제목 위 (표지 위가 아니라 글 줄) */
+.category {
+  /* align-self: flex-start; margin-bottom: 2px; ← 12/8 주석: 제목 위에 있을 때 값 */
+  flex-shrink: 0; /* 제목이 길어도 칩은 안 찌그러짐 */
+  white-space: nowrap;
+  height: 20px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: rgba(20, 24, 32, 0.06);
+}
+
+/* 12/7 A안: 상단 칸이 좁아지면(860px 이하) 위아래로 쌓고 연속 학습 카드를 꽉 채움
+   (전: flex-wrap으로 연속 학습 카드가 글자 폭만큼만 아래로 떨어져서 오른쪽이 비어 보임) */
+@media (max-width: 860px) {
+  .hero {
+    flex-direction: column;
+    align-items: stretch; /* 연속 학습 카드가 칸 폭을 꽉 채움 */
+    padding: 24px 20px; /* 36/40 → 좁은 화면용 */
+    gap: 18px;
+  }
+
+  .todayTitle {
+    font-size: 22px; /* 30 → 22: 제목이 크게 꺾이지 않게 */
+  }
+
+  .playCircle {
+    width: 44px; /* 52 → 44 */
+    height: 44px;
+  }
+
+  .week {
+    justify-content: space-between; /* 요일 동그라미를 고르게 펼침 → 오른쪽 빈 곳 없음 */
+  }
+}
+
+/* 12/8: 제목 + 주제 칩 한 줄 (제목이 길면 제목만 …으로 줄고 칩은 그대로) */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.titleRow > :first-child {
+  min-width: 0; /* 제목이 줄어들 수 있게 → … 처리 */
 }
