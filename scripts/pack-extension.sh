@@ -5,7 +5,7 @@
 #   _release/scenecard-extension-<버전>-store.zip : 웹스토어 업로드용
 #   client/public/downloads/scenecard-extension.zip : 웹 /extension 페이지 다운로드용 (= 수업용과 같은 파일)
 #        "key" 뺌 (스토어는 key가 있으면 거절, ID는 스토어가 정함)
-# 둘 다: localhost 권한 · config.example.js · .gitignore · .DS_Store 빼기
+# 둘 다: localhost 권한 · config.example.js · .gitignore · .DS_Store · tests/ 빼기
 # 쓰는 법: 저장소 맨 위에서  bash scripts/pack-extension.sh
 # ⚠️ extension/config.js의 API_BASE가 배포 서버(https://…)여야 함. localhost면 멈춤
 set -euo pipefail
@@ -30,6 +30,7 @@ pack() { # $1 = class | store
   tmp=$(mktemp -d)
   cp -R "$SRC/." "$tmp/"
   rm -f "$tmp/config.example.js" "$tmp/.gitignore"
+  rm -rf "$tmp/tests" # 12/8: 테스트 파일은 개발용이라 zip에서 뺌 (node --test로만 돌림)
   find "$tmp" -name ".DS_Store" -delete
   # manifest 고치기: localhost 권한 빼기 (+ 스토어용은 key 빼기)
   python3 - "$tmp/manifest.json" "$kind" <<'PY'

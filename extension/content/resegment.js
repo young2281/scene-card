@@ -52,10 +52,18 @@ const SENTENCE_END = /[.?!]["')\]]?$/;
 const CLAUSE_END = /[,;:]["')\]]?$/;
 
 // k = "k번째 단어 앞에서 자름"의 점수 (0이면 자를 만한 자리 아님)
-function cutScore(words, k) {
+// 12/8: 이름만 cutScoreBase로 바꿈 (내용은 그대로) → 아래 새 cutScore가 7개 규칙을 앞뒤에 두르고 이걸 부름
+function cutScoreBase(words, k) {
   if (SENTENCE_END.test(words[k - 1])) return 3;
   if (CLAUSE_END.test(words[k - 1])) return 2;
-  if (CONNECTORS.has(words[k].toLowerCase().replace(/[^a-z']/g, ""))) return 1;
+  // if (CONNECTORS.has(words[k].toLowerCase().replace(/[^a-z']/g, ""))) return 1; ← 12/8 주석: and 나열 예외 추가
+  const w = norm(words[k]); // 소문자 · 글자만 ("And," → "and")
+  if (CONNECTORS.has(w)) {
+    // 12/8 (나영 결정): and의 앞앞 · 뒤뒤 칸에 and가 또 있으면 나열("A and B and C")이라 안 자름
+    //   norm(undefined) = "" 라서 줄 맨 앞 · 맨 끝 근처여도 에러 없음
+    if (w === "and" && (norm(words[k - 2]) === "and" || norm(words[k + 2]) === "and")) return 0;
+    return 1;
+  }
   if (DISCOURSE.has(norm(words[k]))) return 1; // 12/7: yes · okay · yeah 앞
   if (isQuestionStart(words, k)) return 1; // 12/7: "have you" 같은 두 단어 질문 시작 앞
   return 0;
@@ -74,6 +82,49 @@ const Q_GUARD = new Set(["to", "i", "you", "we", "they", "he", "she", "what", "h
 function isQuestionStart(words, k) {
   if (!Q_AUX.has(norm(words[k])) || !Q_PRON.has(norm(words[k + 1]))) return false;
   return !Q_GUARD.has(norm(words[k - 1]));
+}
+
+// ── 12/8 규칙 7개 (나영 결정 · eval/resegment-eval.mjs에서 영상 15개 F1 0.71 → 0.78) ──
+// A  부사 so(so much · so funny) 앞은 안 자름
+// N  쉼표 뒤는 자를 자리로 안 봄 (쉼표 다음 접속사 · 추임새 · 질문은 원래대로)
+// I  or는 뒤에 주어 · 질문(are you …)이 올 때만 자름 ("five or ten" · "contacts or glasses" 안 자름)
+// H  wh-질문(what · how · why · where · are/is there) 앞에서 자르고, 바로 뒤 "do you"에선 다시 안 자름
+// P  please · thank you · let's 앞에서 자름 ("could you please"는 안 자름)
+// E  oh 앞에서 자름
+// D2 문장 부호가 하나도 없는 줄(자동 자막)에서 주어(I'm · we · they …) 앞에서 자름
+const SO_ADJ = new Set(["much", "many", "funny", "crazy", "amazing", "beautiful", "good", "bad", "happy", "sad", "sorry", "glad", "proud", "excited", "important", "hard", "easy", "cool", "nice", "weird", "tired", "long", "far", "fast", "big", "small", "grateful", "great"]);
+const CLAUSE_START = new Set(["i", "i'm", "i've", "i'll", "i'd", "you", "you're", "you've", "he", "he's", "she", "she's", "we", "we're", "we've", "they", "they're", "it", "it's", "there", "there's", "that's", "then", "now", "this"]);
+const SUBJ_IN = new Set(["i", "i'm", "i've", "i'll", "i'd", "we", "we're", "they", "they're", "he", "she", "it's", "you're", "there's", "that's"]);
+// 이 앞이면 문장 중간이라 주어 앞에서 안 자름 ("I think we", "to they")
+const PREV_GUARD = new Set(["to", "that", "what", "how", "why", "where", "when", "who", "which", "if", "because", "and", "but", "so", "or", "than", "as", "like", "think", "know", "mean", "guess", "said", "say", "believe", "hope", "wish", "um", "uh", "i", "cuz"]);
+const WH = new Set(["what", "how", "why", "where"]);
+// 이 앞이면 wh가 문장 중간 ("I know what", "that's how", "tell me why")
+const WH_GUARD = new Set([...PREV_GUARD, "know", "tell", "see", "wonder", "ask", "about", "of", "is", "was", "that's", "matter", "idea", "show", "explain", "figure", "out", "on", "for", "at", "with", "from", "by", "exactly", "sure", "care", "decide", "understand", "remember", "forget", "learn", "me", "you", "us", "them", "him", "her", "it"]);
+// 이 앞이면 please · thank you가 문장 중간 ("could you please", "I want to thank you")
+const P_GUARD = new Set([...PREV_GUARD, "you", "please", "can", "could", "would", "will", "want", "just", "yes", "okay", "and"]);
+
+function cutScore(words, k) {
+  const w = norm(words[k]), next = norm(words[k + 1]), prev = norm(words[k - 1]);
+  if (norm(words[k]) === "or" && !CLAUSE_START.has(next) && !Q_AUX.has(next)) return 0; // I
+  if (w === "please" || w === "let's" || (w === "thank" && next === "you")) {
+    if (!P_GUARD.has(prev)) return 1; // P
+  }
+  if ([1, 2, 3].some((d) => WH.has(norm(words[k - d]))) && Q_AUX.has(w) && Q_PRON.has(next)) return 0; // H: "how long | do you" 안 자름
+  if (WH.has(w) && !WH_GUARD.has(prev)) return 1; // H
+  if ((w === "are" || w === "is") && next === "there" && !WH_GUARD.has(prev)) return 1; // H: are there · is there
+  if (w === "so" && SO_ADJ.has(next)) return 0; // A
+  let ws = words;
+  if (/,["')\]]?$/.test(words[k - 1] ?? "")) {
+    // N: 쉼표만 지운 복사본으로 점수 (그래서 "쉼표 뒤"라는 이유만으론 안 자르고, 접속사 · 추임새 · 질문이면 자름)
+    ws = words.slice();
+    ws[k - 1] = ws[k - 1].replace(/,(["')\]]?)$/, "$1");
+  }
+  const s = cutScoreBase(ws, k);
+  if (s) return s;
+  if (w === "oh") return 1; // E
+  const noPunct = !words.some((x) => /[.?!,;:]/.test(x)); // 이 줄에 문장 부호가 하나도 없음
+  if (noPunct && SUBJ_IN.has(w) && !PREV_GUARD.has(prev)) return 1; // D2
+  return 0;
 }
 
 // 12/7 규칙 (나영 결정): 길이로 자르지 않고, 자를 자리(. ? ! , ; : 뒤 · 접속사 앞)가 있으면 무조건 자름

@@ -150,10 +150,10 @@ function buildEditor(ctx) {
   };
   const previewBtn = h("button", { type: "button", class: "sc-pill sc-preview", onclick: () => togglePreview() }); // 저장 줄의 "▶ 구간 듣기"
 
-  // ── 시작 · 끝 [−][+]: 간격만큼 움직이고 바로 2초 들려줌 (간격은 기억)
+  // ── 시작 · 끝 [−][+]: 간격만큼 움직이고 바로 구간 전체를 들려줌 (12/8: 2초 → 전체) (간격은 기억)
   const STEP_KEY = "sc-nudge-step";
   const STEPS = [0.5, 1, 2, 3, 5];
-  const LISTEN_SEC = 2;
+  // const LISTEN_SEC = 2; ← 12/8 주석: 구간 전체 재생으로 바꿔서 안 씀
   let step = 3;
   try {
     const savedStep = parseFloat(localStorage.getItem(STEP_KEY) || "");
@@ -432,7 +432,8 @@ function buildEditor(ctx) {
     }
     state.saving = true;
     saveBtn.disabled = true;
-    saveBtn.textContent = "저장 중…";
+    // saveBtn.textContent = "저장 중…"; ← 12/7 주석 (버튼이 길어져서)
+    saveBtn.textContent = "저장중"; // 12/7: 짧게 → 버튼 폭이 거의 안 변함
     const slow = setTimeout(() => (saveBtn.textContent = "서버 깨우는 중…"), 10_000); // 12/7: 잠든 서버면 30초+ 걸림
     const deckId = ctx.selectedDeckId(); // undefined = 정리 안 된 카드
     const res = await send({
@@ -561,12 +562,14 @@ function buildEditor(ctx) {
       const ns = round1(Math.min(e - 0.1, Math.max(0, s + dir * step))); // 0초 ~ 끝 직전까지만
       if (ns === s) return;
       setTimes(ns, e);
-      playSnippet(ns, Math.min(ns + LISTEN_SEC, e)); // 새 시작점부터 2초
+      // playSnippet(ns, Math.min(ns + LISTEN_SEC, e)); // 새 시작점부터 2초 ← 12/8 주석: 2초만 들려서 끊김
+      playSnippet(ns, e); // 새 시작점 ~ 끝점, 구간 전체
     } else {
       const ne = round1(Math.max(s + 0.1, Math.min(maxT, e + dir * step))); // 시작 직후 ~ 영상 끝까지만
       if (ne === e) return;
       setTimes(s, ne);
-      playSnippet(Math.max(s, ne - LISTEN_SEC), ne); // 새 끝 2초 전부터 끝까지
+      // playSnippet(Math.max(s, ne - LISTEN_SEC), ne); // 새 끝 2초 전부터 끝까지 ← 12/8 주석
+      playSnippet(s, ne); // 시작점 ~ 새 끝점, 구간 전체
     }
   }
 
