@@ -32,7 +32,8 @@
 
 .sub {
   font-size: 13px;
-  color: var(--text-muted);
+  /* color: var(--text-muted); ← 12/8 주석: #6b6f78은 배경 #eef0f3 위 대비 약 4.4:1 (기준 4.5:1 미달, 외부 UI 피드백) */
+  color: #4a4d52; /* 12/8: 대비 약 7.4:1 */
   line-height: 1.6;
 }
 
@@ -172,4 +173,17 @@
   font-size: 15px;
   font-weight: 700;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 3px 8px rgba(200, 185, 20, 0.3);
+}
+
+/* 12/8 B안: 650px 이하면 표현 · 뜻 · 문장은 전체 폭, ▶ ✕는 아래 줄 오른쪽 */
+@media (max-width: 650px) {
+  .row {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .actions {
+    width: 100%; /* 한 줄을 다 차지 → 다음 줄로 내려감 */
+    justify-content: flex-end; /* 오른쪽 정렬 */
+  }
 }

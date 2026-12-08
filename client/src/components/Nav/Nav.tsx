@@ -26,8 +26,14 @@ export function Nav({ loggedIn, stars = 0, name = "", avatar = "", search, secti
   useEffect(() => setSearchOpen(false), [location.pathname]); // 다른 화면으로 가면 접음
   return (
     <header className={searchOpen ? `${styles.nav} ${styles.searchOpen}` : styles.nav}>
-      <Link to="/" className={styles.logo}>
-        Scene<span className={styles.logoAccent}>Card</span>
+      {/* 12/8: 로고 두 벌 — 넓으면 "SceneCard", 420px 이하 폰이면 "S[C]" (CSS가 하나만 보여 줌) */}
+      <Link to="/" className={styles.logo} aria-label="SceneCard 홈">
+        <span className={styles.logoFull}>Scene</span>
+        <span className={styles.logoShort}>S</span>
+        <span className={styles.logoAccent}>
+          <span className={styles.logoFull}>Card</span>
+          <span className={styles.logoShort}>C</span>
+        </span>
       </Link>
 
       <nav className={styles.main} aria-label="주요 메뉴">

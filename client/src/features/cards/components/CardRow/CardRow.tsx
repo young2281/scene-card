@@ -34,7 +34,8 @@ export function CardRow({ card, lead, media, extra, action, hideThumbNarrow = fa
         {card.memo && <span className={styles.memo}>메모 · {card.memo}</span>}
         {extra}
       </div>
-      {action}
+      {/* {action} ← 12/8 주석: 버튼을 묶는 칸이 없어서 좁은 화면에서 아래 줄로 내릴 수 없었음 → .action으로 감쌈 */}
+      {action && <div className={styles.action}>{action}</div>}
     </div>
   );
 }

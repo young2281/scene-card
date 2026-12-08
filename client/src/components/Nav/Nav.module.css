@@ -27,6 +27,11 @@
   color: var(--text);
 }
 
+/* 12/8: 짧은 로고(S · C)는 평소엔 숨김 → 420px 이하에서만 보임 (맨 아래 @media) */
+.logoShort {
+  display: none;
+}
+
 /* "Card" = 살짝 기울인 노란 둥근 사각 카드 */
 .logoAccent {
   display: inline-block;
@@ -299,5 +304,18 @@ img.avatar {
 
   .profile {
     padding: 0 4px; /* 별이 빠진 만큼 왼쪽 여백도 줄여 아바타만 동그랗게 */
+  }
+}
+
+/* 12/8: 420px 이하(Plus · Pro Max 빼고 대부분의 폰) → 로고를 S[C]로
+   이유: 로그아웃 상태 한 줄 = 로고 105 + 아이콘 탭 140 + 로그인하기 112 + 간격 · 여백 56 ≈ 413px
+         → 390px 폰에서 넘쳐 탭이 로그인 버튼 밑으로 깔렸음. S[C](약 48px)면 360px까지 들어감 */
+@media (max-width: 420px) {
+  .logoFull {
+    display: none;
+  }
+
+  .logoShort {
+    display: inline;
   }
 }
