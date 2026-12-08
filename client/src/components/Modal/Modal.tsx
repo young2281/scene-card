@@ -1,5 +1,5 @@
 // components/Modal/Modal.tsx — 공용 모달 틀 (제목 · 닫기). 데이터를 모름 → 어느 기능에서든 씀
-// 안에 들어갈 내용 · 버튼은 쓰는 쪽이 children으로 넣음 (LoginPrompt는 로그인하기, CardEditor는 저장 폼)
+// 안에 들어갈 내용 · 버튼은 쓰는 쪽이 children으로 넣음 (LoginPrompt는 로그인, CardEditor는 저장 폼)
 // 닫히는 경우: ✕ 버튼 · 바깥 어두운 곳 클릭 · Esc 키
 import { useEffect, type ReactNode } from "react";
 import styles from "./Modal.module.css";

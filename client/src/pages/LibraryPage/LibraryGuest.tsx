@@ -19,7 +19,8 @@ export function LibraryGuest() {
           <p>확장에서 저장한 장면 카드와 덱이 여기 모여요</p>
           {/* from: 로그인이 끝나면 다시 저장소로 돌아오게 (LoginForm이 state.from을 읽음) */}
           <Link to="/login" state={{ from: "/library" }} className={styles.guestLogin}>
-            로그인하기
+            {/* 로그인하기 ← 12/8 주석: 짧게 (Nav와 같은 이름) */}
+            로그인
           </Link>
         </div>
       </section>

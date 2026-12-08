@@ -712,3 +712,16 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* 12/8: 폰에서 피드백 + 다음이 한 줄에 끼여서 문구가 세로로 깨짐
+   (위쪽 옛 @media(max-width: 560px)의 .next { width: 100% }가 아직 적용돼서) → 두 줄로: [아이콘 · 문구] / [다음 →] */
+@media (max-width: 560px) {
+  .feedback {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .next {
+    width: 100%; /* 둘째 줄 전체 (위 옛 규칙과 같은 값이지만 여기서 의도를 분명히) */
+  }
+}

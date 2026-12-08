@@ -289,6 +289,7 @@
     /* width: 100%; ← 12/7 주석: 폰에서 펼치면 칩을 아래 줄로 보내던 것 */
     flex: 1; /* 폰: 펼치면 검색창이 한 줄을 다 씀 */
     width: auto;
+    min-width: 0; /* 12/8: 위와 같은 이유 (flex 안에서 줄어들 수 있게) */
   }
 
   .filterBarOpen .chipRow {

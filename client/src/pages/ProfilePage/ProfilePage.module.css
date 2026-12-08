@@ -387,6 +387,21 @@
   color: var(--text-dim);
 }
 
+/* 12/8: 좁은 화면에서 "회원 탈퇴" 옆에 긴 안내가 붙어 눌려 보여서 → 두 줄로
+   1줄: 회원 탈퇴 / 2줄: 계정을 닫아요 · 카드와 덱은 … (설치 안내 줄은 .danger가 아니라 그대로 한 줄) */
+@media (max-width: 560px) {
+  .danger {
+    flex-wrap: wrap; /* 안내가 다음 줄로 넘어갈 수 있게 */
+    row-gap: 2px;
+    padding-top: 12px; /* 두 줄이 되면서 위아래 여백을 조금 줌 (min-height 56px은 그대로) */
+    padding-bottom: 12px;
+  }
+
+  .danger .dangerHint {
+    width: 100%; /* 둘째 줄 전체 */
+  }
+}
+
 .confirmBody {
   padding: 16px 20px;
   font-size: 14px;

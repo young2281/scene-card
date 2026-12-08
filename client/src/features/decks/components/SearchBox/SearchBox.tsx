@@ -116,7 +116,8 @@ export function SearchBox({ initial = "", active = false, autoFocus = false }: P
           aria-controls={listId}
           autoComplete="off"
           className={styles.input}
-          placeholder="표현, 주제, 영상 제목으로 찾기"
+          // placeholder="표현, 주제, 영상 제목으로 찾기" ← 12/8 주석: 폰에서 너무 길어서
+          placeholder="주제로 찾기"
           value={text}
           onFocus={() => setOpen(true)}
           onChange={(e) => {

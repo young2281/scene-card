@@ -15,7 +15,8 @@ export function WordsGuest() {
         <p className={styles.guestTitle}>로그인하면 내 단어장을 볼 수 있어요</p>
         {/* from: 로그인이 끝나면 다시 단어장으로 돌아오게 (LoginForm이 state.from을 읽음) */}
         <Link to="/login" state={{ from: "/words" }} className={styles.loginBtn}>
-          로그인하기
+          {/* 로그인하기 ← 12/8 주석: 짧게 (Nav와 같은 이름) */}
+          로그인
         </Link>
       </div>
     </div>

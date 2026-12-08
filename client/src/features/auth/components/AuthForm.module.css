@@ -36,7 +36,7 @@
   color: var(--due);
 }
 
-/* 노란 버튼 (Nav의 로그인하기와 같은 모양) */
+/* 노란 버튼 (Nav의 로그인 버튼과 같은 모양) */
 .submit {
   margin-top: 4px;
   padding: 12px;
