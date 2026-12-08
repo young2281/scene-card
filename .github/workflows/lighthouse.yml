@@ -1,0 +1,28 @@
+# .github/workflows/lighthouse.yml — 배포될 때마다 Lighthouse로 속도를 재서 기준점과 비교 (12/8)
+# 왜: 속도(LCP · 번들 크기)가 나빠져도 사람이 PageSpeed를 직접 돌리기 전엔 몰랐음 → 배포마다 자동으로 잼
+# 언제 도나
+#   1) Vercel 배포가 끝났을 때 (Vercel이 GitHub에 "배포 성공"을 알려 줌 → deployment_status)
+#      → 방금 배포된 주소(미리보기 · 운영)를 그대로 잼. 빌드를 여기서 따로 안 해서 VITE_ 환경변수 · 키가 필요 없음
+#   2) GitHub Actions 탭에서 "Run workflow"를 눌렀을 때 → 운영 주소를 잼
+# 결과: Actions 로그 맨 아래 "Open the report" 링크 (며칠 뒤 지워지는 공개 임시 저장소)
+name: Lighthouse CI
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+jobs:
+  lighthouse:
+    # 배포 "성공" 신호일 때만 (진행 중 · 실패 신호는 건너뜀)
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4 # lighthouserc.json을 읽으려고
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Lighthouse 3번 재기 (모바일)
+        run: npx --yes @lhci/cli autorun --config=./lighthouserc.json --collect.url="$URL"
+        env:
+          # 배포 신호면 그 배포 주소, 직접 눌렀으면 운영 주소
+          URL: ${{ github.event.deployment_status.environment_url || 'https://scene-card.vercel.app/' }}
