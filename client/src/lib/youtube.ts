@@ -6,6 +6,8 @@ export interface YTPlayer {
   playVideo(): void;
   // 12/8: 구간을 소수 초로 지정해서 불러오고 바로 재생 (playerVars start · end는 정수만 받음)
   loadVideoById(args: { videoId: string; startSeconds?: number; endSeconds?: number }): void;
+  cueVideoById(args: { videoId: string; startSeconds?: number; endSeconds?: number }): void; // 12/8: 구간만 준비 (재생 X) → ▶ 누르는 순간 바로 재생하려고
+  pauseVideo(): void; // 12/8: 안전장치로 끝낼 때 소리 멈춤
   destroy(): void;
   mute(): void; // 소리 끄기 (12/6: 장면 둘러보기 hover 재생은 무음으로 시작)
   unMute(): void;

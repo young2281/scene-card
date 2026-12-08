@@ -74,8 +74,18 @@
   transform: translateX(1.5px);
 }
 
-/* 썸네일을 어둡게 (노란 버튼이 잘 보이게) */
-.box:not(:has(.frame))::before {
+/* 12/8: 재생 전 덮개 (썸네일 + ▶) — 뒤에 미리 만들어 둔 플레이어를 가림 */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+/* 썸네일을 어둡게 (노란 버튼이 잘 보이게)
+.box:not(:has(.frame))::before { ← 12/8 주석: 플레이어 자리(.frame)가 항상 있어서 덮개(.cover) 기준으로 바꿈 */
+.cover::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -135,3 +145,21 @@
   color: var(--accent-border);
   font-weight: 600;
 }
+
+/* ← 12/8 주석: 1.5초 안내 문구(.tapHint) — 터치 기기는 처음부터 유튜브 ▶를 보여 주는 방식으로 바꿔서 안 씀
+.tapHint {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 2;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+*/

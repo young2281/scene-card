@@ -15,6 +15,10 @@
   inset: 0;
   pointer-events: none; /* 잘못 눌러 영상 사이트로 넘어가지 않게. 멈춤은 아래 ■ 버튼으로 */
 }
+/* 12/8: 폰은 유튜브 빨간 ▶를 직접 탭해야 재생돼서 누를 수 있게 (PC는 잘못 눌러 유튜브로 넘어가지 않게 그대로 막음) */
+.tappable {
+  pointer-events: auto;
+}
 .holder iframe {
   width: 100%;
   height: 100%;
