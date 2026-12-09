@@ -51,3 +51,8 @@
 .wide {
   max-width: 420px;
 }
+
+/* 12/10: 익스텐션 안내(Welcome 2단계)용 — 단계 탭 · 사이드바 그림 옆 설명이 들어가게 */
+.guide {
+  max-width: 860px;
+}

@@ -25,7 +25,8 @@ export function WelcomePage() {
 
   if (step === 2)
     return (
-      <AuthCard title="익스텐션 설치" wide>
+      // <AuthCard title="익스텐션 설치" wide> ← 12/10: 단계 탭 · 그림이 들어가게 넓게 + 제목
+      <AuthCard title="익스텐션 설치 · 사용법" wide guide>
         <div className={styles.form}>
           <p className={styles.lead}>유튜브에서 문장을 저장하려면 크롬 익스텐션이 필요해요. 지금 설치하거나, 나중에 프로필 · 저장소에서 다시 볼 수 있어요.</p>
           <ExtensionGuide />

@@ -7,13 +7,15 @@ import styles from "./AuthCard.module.css";
 type Props = {
   title: string;
   wide?: boolean; // 칸이 많은 폼(처음 설정)은 조금 넓게
+  guide?: boolean; // 12/10: 익스텐션 안내(단계 탭 · 그림)처럼 아주 넓은 내용
   children: ReactNode;
 };
 
-export function AuthCard({ title, wide = false, children }: Props) {
+export function AuthCard({ title, wide = false, guide = false, children }: Props) {
   return (
     <div className={styles.page}>
-      <div className={wide ? `${styles.card} ${styles.wide}` : styles.card}>
+      <div className={[styles.card, wide && styles.wide, guide && styles.guide].filter(Boolean).join(" ")}>
+      {/* ← 12/10 이전: className={wide ? `${styles.card} ${styles.wide}` : styles.card} */}
         <Link to="/" className={styles.brand}>
           Scene<span className={styles.accent}>Card</span>
         </Link>

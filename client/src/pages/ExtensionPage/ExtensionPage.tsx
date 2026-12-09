@@ -6,13 +6,15 @@ import styles from "../components/InfoPage.module.css";
 
 export function ExtensionPage() {
   return (
-    <div className={styles.page}>
+    // <div className={styles.page}> ← 12/10: 사이드바 그림 옆 설명 자리로 조금 넓게
+    <div className={`${styles.page} ${styles.pageWide}`}>
       <h1 className={styles.title}>SceneCard 익스텐션</h1>
       <p className={styles.lead}>
         유튜브 영상을 보다가 마음에 드는 영어 문장을 장면째로 저장해요. 저장한 카드는 웹의 내 저장소에 모이고, 복습할 때 그 장면이 다시 재생돼요.
       </p>
       <div className={styles.card}>
-        <ExtensionGuide />
+        {/* 12/10 urlStep: ?step=sidebar 같은 주소로 바로 그 단계 */}
+        <ExtensionGuide urlStep />
       </div>
       <p className={styles.small}>
         익스텐션은 사용자가 ‘문장 추출’을 누른 영상의 자막만 읽고, ‘저장’을 누른 문장만 서버에 보내요 ·{" "}

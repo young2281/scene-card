@@ -64,3 +64,8 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* 12/10: /extension은 사이드바 그림 옆에 설명이 들어가야 해서 조금 넓게 (/privacy는 그대로) */
+.pageWide {
+  max-width: 880px;
+}

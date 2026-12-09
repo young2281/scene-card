@@ -16,6 +16,7 @@ import type { ProfilePatch } from "../../features/profile/api/profile";
 import styles from "./ProfilePage.module.css";
 import { env } from "../../config/env";
 import { EXTENSION_VERSION } from "../../config/extension";
+import { bugReportUrl } from "../../lib/bugReport"; // 12/10 버그 · 문의 폼 주소
 
 type Cycle = "normal" | "loose" | "custom";
 const CYCLES: { value: Cycle; label: string }[] = [
@@ -280,13 +281,26 @@ export function ProfilePage() {
         <div className={styles.list}>
           <Link to="/extension" className={styles.accountBtn}>
             <span aria-hidden="true" className={styles.accountIcon}>⬇</span>
-            <span className={styles.accountBtnText}>설치 · 업데이트 안내</span>
+            {/* ← 12/10 이전: 설치 · 업데이트 안내 */}
+            <span className={styles.accountBtnText}>익스텐션 설치 · 사용법</span>
             <span className={styles.dangerHint}>{env.extensionStoreUrl ? "크롬 웹스토어" : `수업용 버전 ${EXTENSION_VERSION}`}</span>
           </Link>
           <Link to="/privacy" className={styles.accountBtn}>
             <span aria-hidden="true" className={styles.accountIcon}>§</span>
             <span className={styles.accountBtnText}>개인정보처리방침</span>
           </Link>
+        </div>
+      </section>
+
+      {/* 12/10 문의: 버그 · 불편한 점 신고 (Tally 폼, 새 탭) → 익스텐션 칸 바로 아래 */}
+      <section className={styles.group}>
+        <h2 className={styles.groupTitle}>문의</h2>
+        <div className={styles.list}>
+          <a href={bugReportUrl("/profile")} target="_blank" rel="noreferrer" className={styles.accountBtn}>
+            <span aria-hidden="true" className={styles.accountIcon}>🐞</span>
+            <span className={styles.accountBtnText}>버그 · 문의 보내기</span>
+            <span className={styles.dangerHint}>새 창 ↗</span>
+          </a>
         </div>
       </section>
 
