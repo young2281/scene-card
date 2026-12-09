@@ -255,6 +255,9 @@ export async function createDeck(
     category: category(b.category),
     coverUrl: null, // 표지는 덱을 만든 뒤 PUT /:id/cover로 올림 (보낸 coverUrl은 무시)
   };
+  // 12/9: 만들 때도 수정과 같은 규칙 (공개 덱은 주제 필수) — 그동안은 PATCH에서만 막았음
+  if (input.isPublic && !input.category)
+    throw new HttpError(400, "공개하려면 주제를 골라 주세요.");
   const { data, error } = await getSupabase()
     .from("decks")
     .insert(deckToInsert(input, ownerId))

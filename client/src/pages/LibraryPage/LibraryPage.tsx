@@ -31,6 +31,8 @@ import { CoverError, resizeCover } from "../../lib/image";
 import { reviewStatus } from "../../lib/time";
 import { loadYouTubeApi } from "../../lib/youtube"; // youtubeLink: 실패 안내가 모달로 가서 안 씀 (12/7)
 import { useCardDecks } from "./useCardDecks";
+import { publicToggleAction } from "./publishFlow"; // 12/9: 공개는 항상 확인 모달
+import { PublishDeckModal } from "./PublishDeckModal";
 import styles from "./LibraryPage.module.css";
 import { Segmented } from "../../components/Segmented";
 
@@ -86,7 +88,7 @@ export function LibraryPage() {
   const [delFor, setDelFor] = useState<Card | null>(null); // 한 장 삭제 확인
   const [bulkDel, setBulkDel] = useState(false); // 여러 장 삭제 확인
   const [deckDraft, setDeckDraft] = useState<ImageDraft | null>(null); // 덱 편집 모달
-  const [pickTopic, setPickTopic] = useState(false); // 공개하기 전 주제 고르기 모달
+  const [pickTopic, setPickTopic] = useState(false); // 공개 확인 모달 (12/9: 주제가 있어도 항상 띄움)
   const [newDeck, setNewDeck] = useState<ImageDraft | null>(null); // 새 덱 모달
   const [deckDel, setDeckDel] = useState(false);
 
@@ -272,10 +274,10 @@ export function LibraryPage() {
   /* ---------- 덱 동작 ---------- */
   const togglePublic = () => {
     if (!current) return;
-    const on = !current.deck.isPublic;
-    if (on && !current.deck.category) return setPickTopic(true); // 주제가 없으면 먼저 고르게 함 (서버도 막음)
-    void run(() => updateDeck.mutateAsync({ id: current.deck.id, patch: { isPublic: on } })).then(
-      (ok) => ok && say(on ? "덱을 공개했어요 · 다른 사람이 검색에서 찾아 저장할 수 있어요" : "덱을 비공개로 바꿨어요"),
+    if (publicToggleAction(current.deck) === "confirm") return setPickTopic(true); // 12/9: 공개는 항상 모달 (저장된 주제는 모달이 미리 선택)
+    // if (on && !current.deck.category) return setPickTopic(true); ← 12/9 이전: 주제 없을 때만 모달
+    void run(() => updateDeck.mutateAsync({ id: current.deck.id, patch: { isPublic: false } })).then(
+      (ok) => ok && say("덱을 비공개로 바꿨어요"),
     );
   };
 
@@ -837,19 +839,14 @@ export function LibraryPage() {
       )}
 
       {pickTopic && current && (
-        <Modal title="어떤 주제의 덱인가요?" onClose={() => setPickTopic(false)}>
-          <div className={styles.form}>
-            <p className={styles.warn}>공유 덱은 주제를 골라야 공개할 수 있어요 · 홈 · 검색에서 이 주제로 찾을 수 있어요</p>
-            <div className={styles.topics} role="group" aria-label="주제">
-              {CATEGORIES.map((c) => (
-                <button key={c.value} type="button" className={styles.chip} onClick={() => publishWith(c.value)}>
-                  {c.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </Modal>
+        <PublishDeckModal
+          initialTopic={current.deck.category ?? null} // 저장해 둔 주제만 반영 (모달은 항상 같음)
+          busy={updateDeck.isPending}
+          onPublish={publishWith}
+          onClose={() => setPickTopic(false)}
+        />
       )}
+      {/* ← 12/9 이전: 주제 없을 때만 "어떤 주제의 덱인가요?" 모달, 칩을 누르면 바로 공개 → PublishDeckModal로 옮김 */}
 
       {newDeck && (
         <Modal title="새 덱 만들기" onClose={() => setNewDeck(null)}>
