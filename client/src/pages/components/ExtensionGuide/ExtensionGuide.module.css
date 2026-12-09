@@ -56,3 +56,33 @@
   line-height: 1.6;
   color: var(--text-muted);
 }
+
+/* 12/9: "컴퓨터에서만" 알림 — 설치 안내보다 먼저 눈에 띄게 연노랑 상자 */
+.pcOnly {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fbf6d4;
+  border: 1px solid var(--accent-border);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 12/9: 단계별 예시 이미지 — 가로로 나란히, 좁으면 다음 줄로 */
+.shots {
+  margin: 8px 0 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.shot {
+  display: block;
+  max-width: 100%;
+  /* max-height: 260px; width: auto; ← 12/9 주석: 이미지마다 줄어드는 비율이 달라 버튼 크기가 들쭉날쭉 → 같은 배율(원본 ÷ 2.4)을 width로 줌 */
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
