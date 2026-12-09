@@ -355,7 +355,7 @@ export function ProfilePage() {
       {confirm === "leave" && (
         <Modal title="정말 탈퇴할까요?" onClose={() => setConfirm(null)}>
           <div>
-            <p className={styles.confirmBody}>계정과 저장한 카드 · 덱 · 복습 기록이 모두 바로 삭제되고, 되돌릴 수 없어요. 다른 사람이 저장해 간 카드는 그 사람에게 남아요. 마지막 관리자는 탈퇴할 수 없어요.</p>
+            <p className={styles.confirmBody}>계정과 저장한 카드 · 덱 · 복습 기록이 모두 바로 삭제되고, 되돌릴 수 없어요. 다른 사람이 저장해 간 카드는 그 사람에게 남아요. 같은 이메일로 다시 가입하면 새 계정으로 시작해요. 마지막 관리자는 탈퇴할 수 없어요.</p>
             {/* ← 12/9 이전: 계정이 비활성화되고 로그아웃돼요. 같은 이메일로 로그인해도 카드 · 덱을 쓸 수 없어요 (서버가 막음). */}
             {deactivate.isError && <p className={styles.errorText}>{deactivate.error.message}</p>}
             <ModalActions
