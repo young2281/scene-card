@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "auth:check": "tsx scripts/check-auth.ts",
     "auth:setup-naver": "tsx scripts/setup-naver-oidc.ts",
-    "test": "jest"
+    "test": "jest",
+    "test:db": "RUN_DB_TESTS=1 jest tests/account-delete.db.test.ts"
   },
   "keywords": [],
   "author": "",

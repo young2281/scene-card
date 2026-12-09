@@ -20,4 +20,5 @@ export const removeAvatar = () =>
 
 export const fetchMyStats = () =>
   apiClient.get<{ stats: ProfileStats }>("/api/profiles/me/stats").then((d) => d.stats); // GET /api/profiles/me/stats
-export const deactivateMe = () => apiClient.delete<null>("/api/profiles/me"); // 계정 비활성화 (데이터는 남음)
+export const deleteMe = () => apiClient.delete<null>("/api/profiles/me"); // 12/9: 계정 · 카드 · 덱 즉시 삭제
+// export const deactivateMe = () => apiClient.delete<null>("/api/profiles/me"); // ← 12/9 비활성화 → 삭제로 이름 변경

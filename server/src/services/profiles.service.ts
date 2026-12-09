@@ -76,6 +76,31 @@ export async function deactivateAccount(userId: string): Promise<void> {
   if (error) throwDatabaseError(error); // LAST_ADMIN → 409, USER_NOT_FOUND → 404 (supabase.ts에 이미 있음)
 }
 
+// ──  본인 탈퇴 = 즉시 삭제 (DELETE /me) — 12/9 ──
+//  1) 지울 Storage 파일 위치를 먼저 모아 둠 (DB를 지우면 주소를 찾을 수 없음)
+//  2) DB 함수 scenecard_delete_account: 마지막 관리자 검사 + auth 계정 삭제 → cascade로 카드 · 덱 · 기록까지
+//  3) 사진 · 표지 파일 지우기. 실패해도 계정은 이미 지워졌으니 로그만 (파일은 주소를 추측할 수 없는 이름)
+//  관리자가 남을 정지할 때는 위 deactivateAccount(비활성화) 그대로
+const COVER_BUCKET = "Deck Cover"; // decks.service와 같은 버킷 (표지 위치 = "주인id/덱id-랜덤값")
+export async function deleteAccount(userId: string): Promise<void> {
+  const db = getSupabase();
+  const avatarPath = avatarPathFromUrl(await currentAvatar(userId));
+  const covers = await db.storage.from(COVER_BUCKET).list(userId);
+  const coverPaths = (covers.data ?? []).map((f) => `${userId}/${f.name}`);
+
+  const { error } = await db.rpc("scenecard_delete_account", { p_user_id: userId });
+  if (error) throwDatabaseError(error); // LAST_ADMIN → 409, USER_NOT_FOUND → 404
+
+  if (avatarPath) {
+    const rm = await db.storage.from(AVATAR_BUCKET).remove([avatarPath]);
+    if (rm.error) console.error("[delete account: avatar remove failed]", rm.error);
+  }
+  if (coverPaths.length > 0) {
+    const rm = await db.storage.from(COVER_BUCKET).remove(coverPaths);
+    if (rm.error) console.error("[delete account: cover remove failed]", rm.error);
+  }
+}
+
 // -- 관리자 전용 --
 
 // ──  관리자: 활성 사용자 목록 (GET /all) ──

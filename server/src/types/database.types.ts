@@ -513,6 +513,10 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      scenecard_delete_account: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
       scenecard_review_card: {
         Args: {
           p_card_id: number

@@ -17,6 +17,12 @@ export const updateMe = asyncHandler(async (req, res) => {
   });
 });
 
+// 12/9: 본인 탈퇴는 즉시 삭제로 (관리자 정지는 아래 deactivate 그대로)
+export const deleteMe = asyncHandler(async (req, res) => {
+  await service.deleteAccount(req.auth!.id);
+  res.json({ success: true, message: "계정과 모든 데이터를 삭제했습니다." });
+});
+
 export const deactivate = asyncHandler(async (req, res) => {
   await service.deactivateAccount(req.auth!.id);
   res.json({ success: true, message: "계정을 비활성화했습니다." });

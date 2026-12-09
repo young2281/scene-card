@@ -49,8 +49,9 @@ const imageBody = express.raw({
 router.put("/me/avatar", imageBody, controller.uploadAvatar); // 사진 올리기 · 바꾸기
 router.delete("/me/avatar", controller.removeAvatar); // 사진 지우기 (avatar = "")
 
-// 내 계정 비활성화 (탈퇴 = is_active false, 데이터는 남김)
-router.delete("/me", controller.deactivate);
+// 내 계정 삭제 (탈퇴 = 계정 · 카드 · 덱 · 기록 · 사진 즉시 삭제) — 12/9
+router.delete("/me", controller.deleteMe);
+// router.delete("/me", controller.deactivate); ← 12/9 비활성화(데이터는 남김) → 즉시 삭제로 변경
 
 // -- 관리자 전용 --
 // requireAdmin은 req.auth.userType을 봄 → 위 router.use(isAuthenticated)가 먼저 req.auth를 채워 줘야 동작
