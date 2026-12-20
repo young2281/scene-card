@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { Card } from "../../types";
 import { formatClock } from "../../../../lib/time";
+import { youtubeThumb } from "../../../../lib/youtube"; // 12/16: 썸네일 주소를 한 곳에서 (i.ytimg.com)
 import { HighlightedText } from "../../../../components/HighlightedText";
 import styles from "./CardRow.module.css";
 
@@ -21,7 +22,7 @@ export function CardRow({ card, lead, media, extra, action, hideThumbNarrow = fa
       {lead}
       <div
         className={hideThumbNarrow ? `${styles.thumb} ${styles.thumbHideNarrow}` : styles.thumb}
-        style={{ backgroundImage: `url(https://img.youtube.com/vi/${card.videoId}/mqdefault.jpg)` }} // 유튜브 썸네일
+        style={{ backgroundImage: `url(${youtubeThumb(card.videoId)})` }} // 유튜브 썸네일 (12/16: 이전 img.youtube.com 직접 작성)
       >
         {media}
         <span className={styles.time}>{formatClock(card.startSeconds)}</span>

@@ -99,9 +99,13 @@ export function playbackErrorMessage(code: number): string {
   }
 }
 
-// 영상 대표 썸네일 주소 (CardRow 썸네일도 이걸로 바꾸면 됨)
-export function youtubeThumb(videoId: string): string {
-  return `https://img.youtube.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`;
+// 영상 대표 썸네일 주소 (12/16: CardRow · ScenePlayer 덮개도 이 함수로 모음)
+// 12/16: img.youtube.com → i.ytimg.com (유튜브의 이미지 전용 서버 · Data API가 주는 썸네일 주소와 같음)
+//   img.youtube.com은 응답에 쿠키를 붙여서 Lighthouse 권장사항 "서드파티 쿠키 사용"에 걸림
+// size: mqdefault 320×180 (목록 칸) · hqdefault 480×360 (큰 플레이어 덮개)
+export function youtubeThumb(videoId: string, size: "mqdefault" | "hqdefault" = "mqdefault"): string {
+  // return `https://img.youtube.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`; ← 12/16 주석
+  return `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/${size}.jpg`;
 }
 
 // 앱에서 재생이 안 될 때 대신 열 YouTube 주소 (그 장면부터)

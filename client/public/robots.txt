@@ -1,0 +1,4 @@
+# 12/16: 검색엔진에게 "전부 읽어도 됨" + 사이트맵 위치 알려 줌 (SEO)
+User-agent: *
+Allow: /
+Sitemap: https://scene-card.vercel.app/sitemap.xml

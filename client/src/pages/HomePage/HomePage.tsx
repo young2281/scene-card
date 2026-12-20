@@ -226,11 +226,16 @@ export function HomePage() {
           <span className={styles.empty}>{category === "all" ? "아직 공개된 덱이 없어요" : "이 주제는 공개된 덱이 아직 없어요"}</span>
         )}
         {/* 12/7: 덱 섹션 = 한 줄 가로 스크롤 (잘린 쪽 흐리게). 옛 <div className={styles.grid}> → HScroll */}
-        <HScroll label="이번 주 인기 덱">
-          {popular.map((d) => (
-            <PublicDeckTile key={d.deck.id} item={d} backTo="/" backLabel="홈" />
-          ))}
-        </HScroll>
+        {/* 12/16 CLS: 받은 뒤에만 그림 (이전: 받는 중에도 빈 줄이 빈 틀 아래 그려져 있다가, 빈 틀이 사라지면 위로 밀려 올라감 → 화면 밀림 0.19)
+            이제 빈 틀이 있던 자리에 진짜 줄이 그대로 들어감 */}
+        {publicDecks.isSuccess && popular.length > 0 && (
+          <HScroll label="이번 주 인기 덱">
+            {popular.map((d, i) => (
+              // 12/16: 첫 화면에 보이는 앞 3개 표지를 먼저 받음
+              <PublicDeckTile key={d.deck.id} item={d} backTo="/" backLabel="홈" priority={i < 3} />
+            ))}
+          </HScroll>
+        )}
       </section>
 
       {/* 내 덱 (로그인했을 때만) */}
@@ -250,11 +255,14 @@ export function HomePage() {
                 : "이 주제의 내 덱이 없어요 · 내 저장소 → 덱 편집에서 주제를 골라 보세요"}
             </span>
           )}
-          <HScroll label="내 덱">
-            {myTop.map(({ item, due }) => (
-              <MyDeckTile key={item.deck.id} item={item} due={due} />
-            ))}
-          </HScroll>
+          {/* 12/16 CLS: 인기 덱과 같은 이유로 받은 뒤에만 그림 */}
+          {myDecks.isSuccess && myTop.length > 0 && (
+            <HScroll label="내 덱">
+              {myTop.map(({ item, due }) => (
+                <MyDeckTile key={item.deck.id} item={item} due={due} />
+              ))}
+            </HScroll>
+          )}
         </section>
       )}
 

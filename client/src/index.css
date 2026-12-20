@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+/* @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap'); ← 12/16 주석: @import는 이 CSS를 다 받은 뒤에야 폰트 CSS를 받기 시작해서 (CSS → 폰트 CSS → 폰트 파일 3단계 줄서기) 첫 화면이 늦어짐 → index.html <link>로 옮김 */
 
 :root {
   /* === 영상 크기 기준 (12/7) ===

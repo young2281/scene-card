@@ -1,11 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko"> <!-- 12/16: 한국어 서비스라 ko (검색엔진 · 스크린리더가 언어 판단) -->
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" /> <!-- 폰 홈 화면 아이콘 (scripts/make-icons.sh로 생성) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Scene Card | 유튜브 문장 장면 복습</title> <!-- 12/8: Vite 기본값 client → 서비스 이름 (외부 UI 피드백) -->
+    <!-- 12/16 SEO: 검색 결과에 보이는 설명 문구 -->
+    <meta name="description" content="유튜브에서 모르는 영어 표현을 장면째 저장하고, 그 장면 그대로 복습하는 학습 서비스" />
+    <!-- 12/16: og = Open Graph. 카톡 · 디스코드에 링크를 붙였을 때 뜨는 미리보기 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Scene Card | 유튜브 문장 장면 복습" />
+    <meta property="og:description" content="유튜브 장면을 카드로 저장하고 복습해요" />
+    <meta property="og:url" content="https://scene-card.vercel.app/" />
+    <!-- 12/16 로딩: 첫 화면에서 실제로 쓰는 곳만 미리 연결 (Lighthouse 권장 4개 이하) -->
+    <!--   %VITE_…%는 빌드할 때 .env 값으로 바뀜 → 로컬은 localhost 서버, 배포는 Render 주소 (이전: Render 주소를 직접 적음) -->
+    <link rel="preconnect" href="%VITE_API_BASE%" /> <!-- Express 서버 (덱 · 장면 목록) -->
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" /> <!-- 덱 표지 · 프로필 사진 (Storage) · 로그인 -->
+    <link rel="preconnect" href="https://i.ytimg.com" /> <!-- 유튜브 썸네일 (목록 · 표지 · 플레이어 덮개 모두 여기서) -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <!-- 폰트 파일 (폰트는 crossorigin으로 받아서 같이 적어야 연결을 재사용함) -->
+    <!-- <link rel="preconnect" href="https://www.youtube.com" /> ← 12/16 주석: 홈에선 플레이어를 안 띄워서 "안 쓴 preconnect"로 잡힘 -->
+    <!-- 12/16 폰트: index.css의 @import에서 옮김 → HTML을 읽자마자 받기 시작 (display=swap: 받는 동안 기본 글꼴로 먼저 보여 줌) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" />
   </head>
   <body>
     <div id="root"></div>

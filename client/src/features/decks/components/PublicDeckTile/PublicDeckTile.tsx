@@ -2,7 +2,7 @@
 // 12/7: 표지 위 배지(카드 N · ✓ 저장함) · 대표 문장을 없앰 → 유튜브 썸네일을 가리거나 바꾸면 안 돼서. 카드 수 · 저장함은 아래 메타 줄로
 // 홈 · 둘러보기가 같이 씀. 누르면 /browse/:deckId (돌아갈 곳을 state로 넘김)
 import { Link } from "react-router";
-import { coverBackground } from "../../../../lib/cover";
+import { coverImage } from "../../../../lib/cover"; // 12/16: coverBackground(CSS 배경) → coverImage(<img>)
 import { categoryLabel } from "../../../../lib/categories";
 import type { PublicDeckItem } from "../../types";
 import styles from "./PublicDeckTile.module.css";
@@ -13,13 +13,26 @@ type Props = {
   saved?: boolean; // 이미 내 저장소에 저장한 덱이면 "저장함" 표시
   backTo?: string; // 덱 화면에서 "‹ 돌아가기"를 누르면 갈 곳
   backLabel?: string;
+  priority?: boolean; // 12/16: 첫 화면에 보이는 앞쪽 덱이면 true → 표지를 다른 이미지보다 먼저 받음
 };
 
-export function PublicDeckTile({ item, saved = false, backTo, backLabel }: Props) {
+export function PublicDeckTile({ item, saved = false, backTo, backLabel, priority = false }: Props) {
   const { deck } = item;
+  const img = coverImage(deck.coverUrl, item.coverVideoId);
   return (
     <Link to={`/browse/${deck.id}`} state={backTo ? { backTo, backLabel } : undefined} className={styles.tile} aria-label={`${deck.title} 덱 열기`}>
-      <div className={styles.cover} style={{ background: coverBackground(deck.coverUrl, item.coverVideoId) }} />
+      {/* <div className={styles.cover} style={{ background: coverBackground(deck.coverUrl, item.coverVideoId) }} /> ← 12/16 주석: CSS 배경은 받는 순서를 못 정해서 <img>로 */}
+      <div className={styles.cover}>
+        {img && (
+          <img
+            className={styles.coverImg}
+            src={img}
+            alt=""
+            loading={priority ? "eager" : "lazy"} // 앞쪽: 바로 받기 · 나머지: 화면에 보일 때 받기
+            fetchPriority={priority ? "high" : "auto"} // 앞쪽: 다른 이미지보다 먼저
+          />
+        )}
+      </div>
       {/* 12/7 주석: 표지 위에 올리던 것들
       <span className={styles.badge}>카드 {deck.cardCount}</span>
       {saved && <span className={`${styles.badge} ${styles.saved}`}>✓ 저장함</span>}

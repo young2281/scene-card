@@ -9,8 +9,14 @@ import { youtubeThumb } from "./youtube";
 //     ? `linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), center / cover url("${img}"), var(--tint-blue)` // 글자가 보이게 살짝 어둡게
 //     : "var(--tint-blue)";
 // }
+// 12/16: 표지 이미지 주소만 (올린 표지 → 첫 카드 영상 썸네일 → 없으면 null)
+//   <img>로 그려서 받는 순서(loading · fetchPriority)를 정할 때 씀. CSS 배경은 순서를 못 정함
+export function coverImage(coverUrl: string | null, coverVideoId: string | null): string | null {
+  return coverUrl || (coverVideoId ? youtubeThumb(coverVideoId) : null);
+}
+
 export function coverBackground(coverUrl: string | null, coverVideoId: string | null, dim = false): string {
-  const img = coverUrl || (coverVideoId ? youtubeThumb(coverVideoId) : null);
+  const img = coverImage(coverUrl, coverVideoId); // 12/16: 위 함수로 (이전: 같은 식을 여기서 직접)
   if (!img) return "var(--tint-blue)";
   const shade = dim ? "linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), " : "";
   return `${shade}center / cover url("${img}"), var(--tint-blue)`;

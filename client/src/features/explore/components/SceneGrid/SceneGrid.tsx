@@ -73,7 +73,7 @@ export function SceneGrid({ category, viewer, action, linkState }: Props) {
       <div className={styles.grid}>
         {q.isPending
           ? Array.from({ length: 12 }, (_, i) => <SceneTileSkeleton key={i} />)
-          : scenes.map((s) => (
+          : scenes.map((s, i) => (
               <div key={s.cardId} className={styles.cell}>
                 <SceneTile
                   scene={s}
@@ -81,6 +81,7 @@ export function SceneGrid({ category, viewer, action, linkState }: Props) {
                   failed={failed.get(s.cardId)}
                   action={action?.(s)}
                   linkState={linkState}
+                  priority={i < 3} // 12/16: 앞 3칸 썸네일 먼저
                   onPlay={() => setPlaying(s.cardId)} // 다른 칸이 재생 중이면 그 칸은 멈춤 (한 번에 하나)
                   onStop={() => setPlaying((p) => (p === s.cardId ? null : p))}
                   onError={(m) => {

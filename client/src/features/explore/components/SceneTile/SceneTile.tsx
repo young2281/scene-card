@@ -23,9 +23,10 @@ type Props = {
   onPlay: () => void;
   onStop: () => void;
   onError: (message: string) => void;
+  priority?: boolean; // 12/16: 첫 화면에 보이는 앞쪽 칸이면 true → 썸네일을 먼저 받음
 };
 
-export function SceneTile({ scene, playing, failed, action, linkState, onPlay, onStop, onError }: Props) {
+export function SceneTile({ scene, playing, failed, action, linkState, onPlay, onStop, onError, priority = false }: Props) {
   const to = `/browse/${scene.deckId}`;
   return (
     <article className={styles.tile}>
@@ -36,7 +37,14 @@ export function SceneTile({ scene, playing, failed, action, linkState, onPlay, o
         ) : (
           // 썸네일 = 덱으로 가는 링크
           <Link to={to} state={linkState} className={styles.thumbLink} tabIndex={-1} aria-hidden="true">
-            <img className={styles.thumb} src={youtubeThumb(scene.videoId)} alt="" loading="lazy" />
+            {/* <img … loading="lazy" /> ← 12/16 주석: 첫 화면 칸까지 "나중에" 순위로 밀려서 앞쪽만 바로 받게 */}
+            <img
+              className={styles.thumb}
+              src={youtubeThumb(scene.videoId)}
+              alt=""
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+            />
           </Link>
         )}
       </div>

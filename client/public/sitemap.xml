@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 12/16: 검색엔진이 읽을 주소 목록. 로그인 없이 열리는 공개 페이지만 (저장소 · 복습 · 프로필 등은 뺌) -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://scene-card.vercel.app/</loc></url>
+  <url><loc>https://scene-card.vercel.app/browse</loc></url>
+  <url><loc>https://scene-card.vercel.app/extension</loc></url>
+  <url><loc>https://scene-card.vercel.app/privacy</loc></url>
+</urlset>
