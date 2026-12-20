@@ -40,6 +40,7 @@ import type {
 } from "../types/deck.types";
 import { parseCategory as category } from "../utils/categories";
 import HttpError from "../utils/httpError";
+import { imageUploadOptions } from "../utils/upload"; // 12/16: 캐시 1년 옵션
 import {
   booleanField,
   imageFile,
@@ -685,7 +686,7 @@ export async function uploadDeckCover(
   const path = newCoverPath(ownerId, deckId); // 올릴 때마다 새 이름
   const up = await db.storage
     .from(COVER_BUCKET)
-    .upload(path, body as Buffer, { contentType: type });
+    .upload(path, body as Buffer, imageUploadOptions(type)); // 12/16: 이전 { contentType: type } (캐시 기본 1시간) → 캐시 1년
   if (up.error) {
     console.error("[cover upload failed]", up.error);
     throw new HttpError(500, "표지 업로드에 실패했습니다.");

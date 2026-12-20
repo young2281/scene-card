@@ -21,6 +21,7 @@ import {
   heatmapStartKey,
 } from "../utils/stats";
 import HttpError from "../utils/httpError";
+import { imageUploadOptions } from "../utils/upload"; // 12/16: 캐시 1년 옵션
 import {
   imageFile,
   intInRange,
@@ -222,7 +223,7 @@ export async function uploadAvatar(
   const path = `${userId}-${randomUUID()}`; // 올릴 때마다 새 이름 → 브라우저가 옛 사진(캐시)을 보여 줄 일 없음
   const up = await db.storage
     .from(AVATAR_BUCKET)
-    .upload(path, body as Buffer, { contentType: type });
+    .upload(path, body as Buffer, imageUploadOptions(type)); // 12/16: 이전 { contentType: type } (캐시 기본 1시간) → 캐시 1년
   if (up.error) {
     console.error("[avatar upload failed]", up.error);
     throw new HttpError(500, "사진 업로드에 실패했습니다.");
