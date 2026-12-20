@@ -1,0 +1,29 @@
+{
+  "name": "e2e",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "login": "playwright test --project=setup",
+    "seed": "node scripts/seed-due-card.mjs",
+    "clean": "node scripts/clean-cards.mjs",
+    "codegen": "playwright codegen --load-storage=.auth/user.json http://localhost:5174/review",
+    "test:play10": "playwright test scene-play --project=chrome --repeat-each=10 --retries=0 --trace=on",
+    "test:review10": "playwright test review-finish --project=chrome --repeat-each=10 --retries=0 --trace=on",
+    "test:ci": "playwright test --project=chrome --grep-invert @youtube",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "clean:demo": "node scripts/clean-demo.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "dotenv": "^18.0.10"
+  }
+}

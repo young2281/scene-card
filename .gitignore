@@ -18,3 +18,15 @@ supabase/.temp/
 
 # 자막 평가 데이터 (12/8) — 유튜브 자막 원문 · 정답 자르기. 저작권 때문에 커밋하지 않음
 eval/data/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# Playwright CLI가 설치한 Claude Code용 스킬 (개인 도구)
+.claude/skills/playwright-cli/

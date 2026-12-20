@@ -1,0 +1,14 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# SceneCard (12/19)
+# 로그인 상태(토큰) 파일 · 테스트 계정
+/.auth/
+.env.test
+/_to_delete/
