@@ -1,2 +1,2 @@
-// features/review/queryKeys.ts — "cards"와 따로 (카드를 고쳐도 복습 큐는 안 흔들림)
-export const reviewKeys = { queue: ["review", "queue"] as const };
+// features/review/queryKeys.ts — 이름표는 lib/queryKeys.ts에 모음 (12/21). 여기선 다시 내보내기만
+export { reviewKeys } from "../../lib/queryKeys";

@@ -2,14 +2,12 @@
 // 로그인 없이도 열림: 그땐 위쪽이 서비스 소개로 바뀌고 "내 덱"은 숨김 (로그인 버튼은 Nav 오른쪽 위 하나만)
 // 여러 기능을 모아 보여 줌: profile(통계) · cards(복습할 카드 수 · ✓) · decks(내 덱 · 공유 덱 · 담기 모달) · explore(장면)
 import { useEffect, useMemo, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate } from "react-router";
 import { Loading } from "../../components/Loading";
 import { PlusIcon } from "../../components/Icons";
 import { Toast } from "../../components/Toast";
 import { LoginPrompt } from "../../features/auth/components/LoginPrompt/LoginPrompt";
 import { useCopiedCardIds } from "../../features/cards/hooks/useCopiedCardIds";
-import { cardKeys } from "../../features/cards/queryKeys";
 import { CopyCardModal } from "../../features/decks/components/CopyCardModal";
 import { HScroll } from "../../components/HScroll";
 import { SceneGrid } from "../../features/explore/components/SceneGrid";
@@ -51,7 +49,6 @@ export function HomePage() {
   const [searchOpen, setSearchOpen] = useState(false); // 12/7: 칩 줄의 🔍를 눌러 검색창을 펼쳤는지
 
   // 장면 둘러보기: ＋ 담기 · ✓ (12/6)
-  const qc = useQueryClient();
   const copiedIds = useCopiedCardIds(loggedIn); // 이미 내 카드에 담은 원본 카드 id (로그아웃이면 요청 안 함)
   const [copied, setCopied] = useState<Set<number>>(new Set()); // 방금 담은 카드 (내 카드 다시 받기 전 바로 ✓)
   const [copyFor, setCopyFor] = useState<SceneItem | null>(null); // 담기 모달
@@ -323,7 +320,6 @@ export function HomePage() {
           publicDeckId={copyFor.deckId}
           card={{ id: copyFor.cardId, original: copyFor.original }}
           placeholder={copyFor.deckTitle}
-          afterCopy={() => qc.invalidateQueries({ queryKey: cardKeys.all })} // 내 카드가 늘어남 → ✓도 여기서 계산됨
           onClose={() => setCopyFor(null)}
           onDone={({ copied: ok, message }) => {
             if (ok) setCopied((c) => new Set(c).add(copyFor.cardId));

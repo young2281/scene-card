@@ -3,7 +3,7 @@
 import { test, expect } from "./fixtures";
 
 test("결과 화면이 5초 뒤에도 유지된다 (CLI 녹화)", async ({ page, dueCard }) => {
-  test.fail(); // 버그 수정 전까지 실패가 정상 (현재: 5초 뒤 "복습 완료" 화면으로 바뀜)
+  // test.fail(); ← 12/21 주석: 결과 화면 버그(TodayReview) 수정 → 이제 통과가 정상
   expect(dueCard.id).toBeGreaterThan(0);
 
   await page.goto("/review");
@@ -32,7 +32,7 @@ test("결과 화면이 5초 뒤에도 유지된다 (CLI 녹화)", async ({ page,
 // 고친 점: 버그가 생기는 "정확한 순간"(평가 저장 뒤 오늘 복습 큐를 다시 받는 GET 응답)을 기다림
 //   + 대기는 클릭 "전에" 걸어 둬야 응답을 놓치지 않음 · 키보드는 page.keyboard로 (body 요소에 의존 X)
 test("결과 화면이 큐를 다시 받은 뒤에도 유지된다 (CLI 녹화 · 리뷰 후 수정)", async ({ page, dueCard }) => {
-  test.fail(); // 버그 수정 전까지 실패가 정상
+  // test.fail(); ← 12/21 주석: 결과 화면 버그(TodayReview) 수정 → 이제 통과가 정상
   expect(dueCard.id).toBeGreaterThan(0);
 
   await page.goto("/review");

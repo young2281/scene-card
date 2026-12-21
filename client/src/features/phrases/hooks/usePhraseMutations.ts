@@ -2,6 +2,7 @@
 // 응답으로 받은 값만 캐시에 바로 넣음 (setQueryData) → 목록을 다시 받지 않아서 빠름
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePhrase, fillMeanings, updatePhrase } from "../api";
+import { cardKeys } from "../../../lib/queryKeys";
 import { phraseKeys } from "../queryKeys";
 import type { WordItem } from "../types";
 
@@ -31,11 +32,13 @@ export function useUpdatePhrase() {
   });
 }
 
-// 단어장에서 빼기 → 캐시에서 그 줄 빼기 (카드 문장 형광펜 갱신은 페이지가 카드 캐시를 다시 받게 함)
+// 단어장에서 빼기 → 캐시에서 그 줄 빼기 + 카드 캐시 다시 받기 (카드 문장의 형광펜도 지워짐)
+// 12/21: 카드 캐시 무효화를 WordsPage에서 여기 meta로 옮김
 export function useDeletePhrase() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => deletePhrase(id),
+    meta: { invalidates: [cardKeys.all] },
     onSuccess: (_r, id) => qc.setQueryData<WordItem[]>(phraseKeys.all, (old) => old?.filter((w) => w.id !== id)),
   });
 }

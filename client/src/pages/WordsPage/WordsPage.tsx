@@ -4,10 +4,8 @@
 // 여러 기능을 엮음: phrases(단어장) · cards(빼면 카드 문장 형광펜도 갱신) · 장면 재생 모달(ScenePreview)
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
 import { HighlightedText } from "../../components/HighlightedText";
 import { Loading } from "../../components/Loading";
-import { cardKeys } from "../../features/cards/queryKeys";
 import { useDeletePhrase, useFillMeanings, useUpdatePhrase } from "../../features/phrases/hooks/usePhraseMutations";
 import { usePhrases } from "../../features/phrases/hooks/usePhrases";
 import type { WordItem } from "../../features/phrases/types";
@@ -17,7 +15,6 @@ import styles from "./WordsPage.module.css";
 const BATCH = 40; // 서버 MAX_BATCH와 같게
 
 export function WordsPage() {
-  const qc = useQueryClient();
   const words = usePhrases();
   const fill = useFillMeanings();
   const update = useUpdatePhrase();
@@ -125,7 +122,7 @@ export function WordsPage() {
                   aria-label={`단어장에서 빼기 · ${w.text}`}
                   title="단어장에서 빼기 (카드 문장의 형광펜도 지워져요)"
                   disabled={remove.isPending}
-                  onClick={() => remove.mutate(w.id, { onSuccess: () => void qc.invalidateQueries({ queryKey: cardKeys.all }) })}
+                  onClick={() => remove.mutate(w.id)} // 카드 캐시 다시 받기는 useDeletePhrase의 meta (12/21)
                 >
                   ✕
                 </button>

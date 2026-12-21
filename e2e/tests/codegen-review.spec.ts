@@ -18,7 +18,7 @@ const currentTime = (page: Page) =>
     .catch(() => 0);
 
 test("녹화 정리: 구간 반복 → 평가 → 결과 화면이 버튼을 누를 때까지 유지", { tag: "@youtube" }, async ({ page, dueCard }) => {
-  test.fail(); // 결과 화면 버그(ReviewPage) 수정 전까지 실패가 "정상". 고친 뒤 이 줄을 지운다
+  // test.fail(); ← 12/21 주석: 결과 화면 버그(TodayReview) 수정 → 이제 통과가 정상
   expect(dueCard.id).toBeGreaterThan(0); // dueCard 구간: 10~13초
 
   await page.goto("/review"); // 원본: page.goto('http://localhost:5174/review') → baseURL 기준 상대 경로로

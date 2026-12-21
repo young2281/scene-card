@@ -5,13 +5,11 @@
 // 여러 기능을 엮음: auth(로그인 여부 · 안내 모달) · decks(공유 덱 · 저장) · cards(저장 후 내 카드 새로 받기)
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "../../components/Icons";
 import { Loading } from "../../components/Loading";
 import { Toast } from "../../components/Toast";
 import { LoginPrompt } from "../../features/auth/components/LoginPrompt/LoginPrompt";
 import { useAuth } from "../../features/auth/useAuth";
-import { cardKeys } from "../../features/cards/queryKeys";
 import { useCopiedCardIds } from "../../features/cards/hooks/useCopiedCardIds";
 import { useSaveDeck } from "../../features/decks/hooks/useDeckMutations";
 import { CopyCardModal } from "../../features/decks/components/CopyCardModal";
@@ -46,7 +44,6 @@ function SharedDeckView({ detail }: { detail: PublicDeckDetail }) {
   const { deck, owner, saves, cards } = detail;
   const from = (useLocation().state as { backTo?: string; backLabel?: string } | null) ?? {};
   const { session } = useAuth();
-  const qc = useQueryClient();
   const myDecks = useDecks(!!session); // 로그아웃이면 요청 안 함
   const save = useSaveDeck();
 
@@ -70,8 +67,7 @@ function SharedDeckView({ detail }: { detail: PublicDeckDetail }) {
     // track: 저장 + 내 카드 다시 받기가 끝날 때까지 가운데 로딩
     void track(async () => {
       try {
-        await save.mutateAsync(deck.id);
-        await qc.invalidateQueries({ queryKey: cardKeys.all }); // 카드가 복사돼서 내 카드도 새로 받음
+        await save.mutateAsync(deck.id); // 내 카드 다시 받기까지 끝나야 끝남 (useSaveDeck의 meta, 12/21)
         setToast("내 저장소에 저장했어요 · 이제 학습하고 편집할 수 있어요");
       } catch (e) {
         setToast(e instanceof Error ? e.message : "저장하지 못했어요");
@@ -148,7 +144,6 @@ function SharedDeckView({ detail }: { detail: PublicDeckDetail }) {
           publicDeckId={deck.id}
           card={copyFor}
           placeholder={deck.title} // 공유 덱 이름을 예시로
-          afterCopy={() => qc.invalidateQueries({ queryKey: cardKeys.all })} // 내 카드가 하나 늘어남
           onClose={() => setCopyFor(null)}
           onDone={({ copied: ok, message }) => {
             if (ok) setCopied((s) => new Set(s).add(copyFor.id)); // 방금 담음 · 이미 있음 → ✓

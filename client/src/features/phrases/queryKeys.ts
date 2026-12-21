@@ -1,4 +1,2 @@
-// features/phrases/queryKeys.ts — 단어장 캐시 이름표 (12/7)
-export const phraseKeys = {
-  all: ["phrases"] as const, // 내 단어장
-};
+// features/phrases/queryKeys.ts — 이름표는 lib/queryKeys.ts에 모음 (12/21). 여기선 다시 내보내기만
+export { phraseKeys } from "../../lib/queryKeys";

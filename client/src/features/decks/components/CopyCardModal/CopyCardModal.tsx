@@ -1,7 +1,7 @@
 // features/decks/components/CopyCardModal/CopyCardModal.tsx — 공개 카드 한 장 담기 모달 "어느 덱에 담을까요?" (12/6)
 // SharedDeckPage 안에 있던 걸 꺼냄 → 공유 덱 화면 · 홈 장면 둘러보기가 같이 씀
 // 고르기: 내 덱 / 정리 안 된 카드 / 새 덱 만들고 담기
-// 담은 뒤 "내 카드 다시 받기"는 cards 기능 캐시라 여기서 안 함 → 페이지가 afterCopy로 넘김 (기능끼리 import 안 하려고)
+// 담은 뒤 "내 카드 다시 받기"는 useCopyPublicCard의 meta가 함 (12/21: 이름표를 lib로 꺼내서 페이지가 afterCopy로 넘길 필요 없어짐)
 // 로그인한 상태에서만 띄울 것 (로그아웃이면 페이지가 로그인 안내를 먼저 띄움)
 import { useState } from "react";
 import { PlusIcon } from "../../../../components/Icons";
@@ -17,12 +17,11 @@ type Props = {
   publicDeckId: number; // 카드가 든 공개 덱 (서버 담기 주소에 필요)
   card: { id: number; original: string };
   placeholder?: string; // 새 덱 이름 칸 예시 (보통 공개 덱 이름)
-  afterCopy?: () => Promise<unknown>; // 담은 뒤 할 일 (내 카드 다시 받기). 끝날 때까지 가운데 로딩
   onClose: () => void;
   onDone: (result: { copied: boolean; message: string }) => void; // copied: 담겼거나 이미 있음(409) → ✓로
 };
 
-export function CopyCardModal({ publicDeckId, card, placeholder, afterCopy, onClose, onDone }: Props) {
+export function CopyCardModal({ publicDeckId, card, placeholder, onClose, onDone }: Props) {
   const myDecks = useDecks();
   const copy = useCopyPublicCard();
   const createDeck = useCreateDeck();
@@ -33,8 +32,7 @@ export function CopyCardModal({ publicDeckId, card, placeholder, afterCopy, onCl
   // 다 끝난 뒤에 모달을 닫음 (먼저 닫으면 이 컴포넌트가 사라진 채로 요청이 끝남). 그동안은 가운데 로딩이 덮음
   async function copyTo(deckId?: number, deckTitle?: string) {
     try {
-      await copy.mutateAsync({ publicDeckId, cardId: card.id, deckId });
-      await afterCopy?.();
+      await copy.mutateAsync({ publicDeckId, cardId: card.id, deckId }); // 내 카드 다시 받기까지 끝나야 끝남 (useCopyPublicCard의 meta, 12/21)
       const name = deckTitle ?? myDecks.data?.find((d) => d.deck.id === deckId)?.deck.title; // 방금 만든 덱은 아직 목록에 없어서 이름을 받음
       onDone({ copied: true, message: name ? `‘${name}’에 담았어요` : "‘정리 안 된 카드’에 담았어요" });
     } catch (e) {

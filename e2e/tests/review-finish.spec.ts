@@ -22,7 +22,7 @@ test("오늘 복습을 끝내면 결과 화면이 버튼을 누를 때까지 유
   await expect(page.getByText("오늘 복습 끝!")).toBeVisible();
 
   await queueRefetched; // 큐를 다시 받는 것까지 끝난 뒤에도
-  await expect(page.getByText("오늘 복습 끝!")).toBeVisible(); // 결과 화면이 그대로인지 (지금 코드에선 여기서 실패 예상)
+  await expect(page.getByText("오늘 복습 끝!")).toBeVisible(); // 결과 화면이 그대로인지 (12/21 TodayReview 수정 전엔 여기서 실패)
   await expect(page).toHaveURL(/\/review$/);
 
   await page.getByRole("button", { name: "복습 현황으로" }).click(); // 눌렀을 때만

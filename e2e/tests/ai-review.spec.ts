@@ -140,8 +140,7 @@ test.describe("구간 반복 재생", () => {
 
 test.describe("마지막 카드 뒤 결과 화면", () => {
   test("4 오늘 복습 끝! 화면은 '복습 현황으로'를 누를 때까지 유지된다", async ({ page }) => {
-    // 현재 앱 버그: 평가 저장 뒤 큐를 다시 받으면 결과 화면이 "복습 완료"로 바뀜 (review-finish.spec.ts와 같은 원인). 고치면 이 줄을 지운다
-    test.fail();
+    // 12/21: 결과 화면 버그(TodayReview) 수정 → test.fail() 지움. 이제 통과가 정상
 
     const queueRefetched = page.waitForResponse(
       (r) => new URL(r.url()).pathname === "/api/cards/review" && r.request().method() === "GET",

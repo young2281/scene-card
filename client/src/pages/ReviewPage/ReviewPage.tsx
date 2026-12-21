@@ -5,21 +5,17 @@
 // 여러 기능을 엮음: review(큐 · 평가) · cards(덱 카드 · 수정) · profile(별 · 통계)
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
 import { Loading } from "../../components/Loading";
 import { Modal } from "../../components/Modal";
 import { ScenePlayer } from "../../components/ScenePlayer";
 import { HighlightedText } from "../../components/HighlightedText";
 import { CardEditor } from "../../features/cards/components/CardEditor/CardEditor";
 import { useDeckCards } from "../../features/cards/hooks/useDeckCards";
-import { cardKeys } from "../../features/cards/queryKeys";
 import type { Card } from "../../features/cards/types";
 import { useMyStats } from "../../features/profile/hooks/useMyStats";
-import { profileKeys } from "../../features/profile/queryKeys";
 import { RatingButtons, daysLater } from "../../features/review/components/RatingButtons/RatingButtons";
 import { useGradeCard } from "../../features/review/hooks/useGradeCard";
 import { useReviewQueue } from "../../features/review/hooks/useReviewQueue";
-import { reviewKeys } from "../../features/review/queryKeys";
 import type { Rating, ReviewCard } from "../../features/review/types";
 import styles from "./ReviewPage.module.css";
 
@@ -39,13 +35,21 @@ export function ReviewPage() {
 }
 
 // 오늘 복습: 서버가 골라 준 큐 그대로
+// 12/21 결과 화면 버그 수정: 평가가 성공하면 복습 큐 캐시가 무효화돼서 다시 받아짐 (홈 "오늘 N장"을 맞추려고)
+//   마지막 카드 뒤엔 다시 받은 큐가 빈 배열 → 예전엔 아래 "복습 완료" 화면이 세션(결과 화면 포함)을 통째로 덮었음
+//   → 시작할 때 받은 목록을 started에 한 번만 담아 두고, 한 번 시작했으면 큐가 바뀌어도 그 목록으로 끝까지 감
 function TodayReview() {
   const queue = useReviewQueue();
+  const [started, setStarted] = useState<Item[] | null>(null);
+  useEffect(() => {
+    if (!started && queue.data?.length) setStarted(queue.data); // 처음 받은 카드 목록만 (빈 큐면 시작 안 함)
+  }, [queue.data, started]);
+  if (started) return <Session items={started} deckMode={false} backTo="/" />; // 시작했으면 큐 상태와 상관없이 유지
   if (queue.isPending) return <Loading label="오늘 복습할 카드를 불러오는 중…" />;
   if (queue.isError) return <Empty title="카드를 불러오지 못했어요" sub={queue.error.message} backTo="/" backLabel="홈으로" />;
   if (!queue.data.length)
     return <Empty title="복습 완료" sub="오늘 복습할 카드를 모두 마쳤어요. 유튜브에서 새 문장을 저장하면 여기서 복습할 수 있어요." backTo="/" backLabel="홈으로" />;
-  return <Session items={queue.data} deckMode={false} backTo="/" />;
+  return <Session items={queue.data} deckMode={false} backTo="/" />; // started가 담기기 전 첫 렌더 한 번
 }
 
 // 덱 학습: 덱 카드 전부를 덱 순서대로 (평가는 오늘 복습처럼 저장됨)
@@ -89,7 +93,6 @@ export type SessionProps = { items: Item[]; deckMode: boolean; backTo: string; b
 // 한 번의 복습. 시작할 때 받은 카드 목록을 그대로 씀 (도중에 큐가 다시 받아져도 순서가 안 흔들리게)
 export function Session({ items: initial, deckMode, backTo, backState, preview = false, backLabel, todayIds }: SessionProps) {
   const navigate = useNavigate();
-  const qc = useQueryClient();
   const grade = useGradeCard();
 
   const [items, setItems] = useState(initial); // 수정한 카드는 여기서 바꿔 끼움
@@ -120,12 +123,8 @@ export function Session({ items: initial, deckMode, backTo, backState, preview =
     grade.mutate(
       { id: card.id, rating: r },
       {
-        onSuccess: (res) => {
-          setDays(res.intervalDays);
-          qc.invalidateQueries({ queryKey: profileKeys.stats }); // 별 · 연속일 · 오늘 복습 수
-          qc.invalidateQueries({ queryKey: cardKeys.all }); // 저장소 · 홈의 복습 날짜
-          qc.invalidateQueries({ queryKey: reviewKeys.queue }); // 다음에 들어올 때 새 큐
-        },
+        // 통계 · 카드 · 복습 큐 무효화는 useGradeCard의 meta로 옮김 (12/21, 정리는 lib/queryClient.ts 한 곳에서)
+        onSuccess: (res) => setDays(res.intervalDays),
       },
     );
   };
