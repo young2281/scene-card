@@ -120,9 +120,9 @@ export function CardEditor({ card, onDone }: Props) {
     <form className={styles.form} onSubmit={onSubmit}>
       {/* 미리 듣기: 조절 직후엔 바뀐 곳 2초, 아니면 지금 구간 전체 */}
       {snippet ? (
-        <ScenePlayer key={`snip-${snippet.n}`} videoId={card.videoId} start={snippet.from} end={snippet.to} compact chip={false} autoplay onEnd={() => setSnippet(null)} /> // 2초 끝나면 구간 전체 플레이어로 돌아감
+        <ScenePlayer videoId={card.videoId} start={snippet.from} end={snippet.to} compact repeat={false} onEnd={() => setSnippet(null)} /> // 2초 구간을 cue → 유튜브 ▶로 재생 · 끝나면 구간 전체로 돌아감
       ) : (
-        <ScenePlayer key={`${draft.s}-${draft.e}`} videoId={card.videoId} start={timeOk ? s : card.startSeconds} end={timeOk ? e : card.endSeconds} compact />
+        <ScenePlayer videoId={card.videoId} start={timeOk ? s : card.startSeconds} end={timeOk ? e : card.endSeconds} compact />
       )}
 
       <textarea className={styles.field} rows={2} value={draft.original} onChange={set("original")} onBlur={() => flush()} aria-label="영어 문장" />

@@ -1,1 +1,1 @@
-export * from "./ScenePlayer";
+export { ScenePlayer } from "./ScenePlayer";

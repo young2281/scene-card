@@ -14,8 +14,8 @@ export function ScenePreview({ scene, onClose }: { scene: PreviewScene; onClose:
   return (
     <Modal title="장면 재생" onClose={onClose}>
       <div className={styles.body}>
-        {/* autoplay: ▶를 누른 직후에 열려서 브라우저가 소리 나는 재생을 허락함 · 끝나면 썸네일로 돌아와 다시 ▶ 가능 */}
-        <ScenePlayer videoId={scene.videoId} start={scene.startSeconds} end={scene.endSeconds} autoplay chip={false} compact source /> {/* 12/8 source: 출처 링크 */}
+        {/* 재생은 유튜브 ▶로 (자동 재생 없음 · PC · 폰 같은 방식) */}
+        <ScenePlayer videoId={scene.videoId} start={scene.startSeconds} end={scene.endSeconds} compact source /> {/* 12/8 source: 출처 링크 */}
         <p className={styles.en}>
           <HighlightedText text={scene.original} phrases={scene.phrases} /> {/* 12/7: 재생 화면에서도 형광펜 */}
         </p>

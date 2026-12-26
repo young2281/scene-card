@@ -244,36 +244,59 @@ export function Session({ items: initial, deckMode, backTo, backState, preview =
 
         {/* 영상 (화면 높이에 맞춰 줄어듦 → 아래 버튼까지 한 화면에) */}
         <div className={styles.stageVideo}>
-          <ScenePlayer key={`${idx}-${card.startSeconds}-${card.endSeconds}`} videoId={card.videoId} start={card.startSeconds} end={card.endSeconds} chip={false} />
+          {/* key 없음: 카드가 바뀌어도 같은 플레이어에 새 구간만 cue (플레이어 재사용) */}
+          <ScenePlayer
+            videoId={card.videoId}
+            start={card.startSeconds}
+            end={card.endSeconds}
+          />
         </div>
 
         {/* 평가 전: 떠올리기 안내 · 평가 후: 정답 공개 */}
         {!rating ? (
-          <p className={styles.promptText}>소리를 먼저 듣고, 어떤 표현인지 떠올려 보세요</p>
+          <p className={styles.promptText}>
+            소리를 먼저 듣고, 어떤 표현인지 떠올려 보세요
+          </p>
         ) : (
           <section className={styles.answer}>
             <p className={styles.en}>
-              <HighlightedText text={card.original} phrases={card.phrases} /> {/* 12/7: 칠한 표현 형광펜 */}
+              <HighlightedText text={card.original} phrases={card.phrases} />{" "}
+              {/* 12/7: 칠한 표현 형광펜 */}
             </p>
             <p className={styles.ko}>{card.translation}</p>
             {card.memo && <p className={styles.memo}>메모 · {card.memo}</p>}
           </section>
         )}
-        {grade.isError && <p className={styles.error}>평가를 저장하지 못했어요 · {grade.error.message}</p>}
+        {grade.isError && (
+          <p className={styles.error}>
+            평가를 저장하지 못했어요 · {grade.error.message}
+          </p>
+        )}
 
         {/* 아래 고정 줄: 평가 전엔 버튼 3개, 평가 후엔 피드백 + 다음 (같은 자리라 스크롤 안 해도 됨) */}
         <div className={styles.dock}>
           {!rating ? (
             <RatingButtons nextDays={card.nextDays} onRate={answer} />
           ) : (
-            <div className={`${styles.feedback} ${rating === 3 ? styles.feedbackGood : ""}`} role="status">
-              <span className={styles.feedbackIcon} aria-hidden="true">{feedback.icon}</span>
+            <div
+              className={`${styles.feedback} ${rating === 3 ? styles.feedbackGood : ""}`}
+              role="status"
+            >
+              <span className={styles.feedbackIcon} aria-hidden="true">
+                {feedback.icon}
+              </span>
               <span className={styles.feedbackText}>
                 <strong>{feedback.title}</strong>
                 <small>{feedback.sub}</small>
               </span>
-              <button type="button" className={styles.next} onClick={advance} autoFocus>
-                {idx + 1 >= total ? "결과 보기" : "다음"} <span aria-hidden="true">→</span>
+              <button
+                type="button"
+                className={styles.next}
+                onClick={advance}
+                autoFocus
+              >
+                {idx + 1 >= total ? "결과 보기" : "다음"}{" "}
+                <span aria-hidden="true">→</span>
               </button>
             </div>
           )}

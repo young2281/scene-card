@@ -20,82 +20,12 @@
   border-radius: var(--r-md);
 }
 
-.thumb {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .frame {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
-}
-
-/* 재생 버튼: 어두운 썸네일 위 노란 동그라미 + 검은 ▶ */
-.bigPlay {
-  position: relative;
-  width: 76px;
-  height: 76px;
-  display: grid;
-  place-items: center;
-  padding: 0; /* 버튼 기본 안쪽 여백 때문에 아이콘이 밀리지 않게 */
-  border-radius: var(--r-pill);
-  border: 1px solid var(--accent-border);
-  background: linear-gradient(180deg, #f8f38a 0%, #f2ea4e 100%);
-  color: #000;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px rgba(0, 0, 0, 0.35);
-  transition: transform 120ms ease;
-}
-
-.bigPlay:hover {
-  transform: scale(1.06);
-}
-
-.bigPlay svg {
-  display: block;
-  width: 32px;
-  height: 32px;
-  transform: translateX(2px); /* 삼각형은 무게가 왼쪽에 쏠려 보여서 살짝 오른쪽으로 (눈으로 보는 가운데) */
-}
-
-.compact .bigPlay {
-  width: 52px;
-  height: 52px;
-}
-
-.compact .bigPlay svg {
-  width: 22px;
-  height: 22px;
-  transform: translateX(1.5px);
-}
-
-/* 12/8: 재생 전 덮개 (썸네일 + ▶) — 뒤에 미리 만들어 둔 플레이어를 가림 */
-.cover {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-}
-
-/* 썸네일을 어둡게 (노란 버튼이 잘 보이게)
-.box:not(:has(.frame))::before { ← 12/8 주석: 플레이어 자리(.frame)가 항상 있어서 덮개(.cover) 기준으로 바꿈 */
-.cover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: rgba(20, 24, 32, 0.35);
-}
-
-.bigPlay,
-.error {
-  z-index: 2;
 }
 
 /* 플레이어 iframe이 칸을 꽉 채우게 */
@@ -106,6 +36,7 @@
 }
 
 .error {
+  z-index: 2; /* 플레이어 iframe 위에 */
   position: absolute;
   left: 12px;
   right: 12px;
@@ -123,12 +54,21 @@
   text-decoration: underline;
 }
 
-.chip {
-  display: inline-flex;
+/* 12/16: 플레이어 아래 버튼 줄 (반복) */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+/* 12/16: 🔁 구간 반복 버튼 — 알약 모양, 켜지면 노란색 */
+.loop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 12px;
   border-radius: var(--r-pill);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -136,30 +76,14 @@
   font-size: 13px;
 }
 
-.time {
-  font-family: var(--display);
-  color: var(--text);
+.loop svg {
+  width: 16px;
+  height: 16px;
 }
 
-.chipLabel {
-  color: var(--accent-border);
+.loopOn {
+  border-color: var(--accent-border);
+  background: linear-gradient(180deg, #f8f38a 0%, #f2ea4e 100%);
+  color: #000;
   font-weight: 600;
 }
-
-/* ← 12/8 주석: 1.5초 안내 문구(.tapHint) — 터치 기기는 처음부터 유튜브 ▶를 보여 주는 방식으로 바꿔서 안 씀
-.tapHint {
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  z-index: 2;
-  margin: 0;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
-  font-size: 13px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-*/
