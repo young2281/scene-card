@@ -12,3 +12,8 @@ node_modules/
 /.auth/
 .env.test
 /_to_delete/
+
+# 측정 · 비교용 리포트 (PLAYWRIGHT_HTML_OUTPUT_DIR · --output으로 만든 폴더)
+/m-*/
+/report-*/
+/results-*/

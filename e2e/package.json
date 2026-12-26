@@ -11,11 +11,15 @@
     "seed": "node scripts/seed-due-card.mjs",
     "clean": "node scripts/clean-cards.mjs",
     "codegen": "playwright codegen --load-storage=.auth/user.json http://localhost:5174/review",
-    "test:play10": "playwright test scene-play --project=chrome --repeat-each=10 --retries=0 --trace=on",
     "test:review10": "playwright test review-finish --project=chrome --repeat-each=10 --retries=0 --trace=on",
+    "test:timing": "playwright test scene-play-timing --project=chrome --grep 시간 --repeat-each=5 --retries=0",
     "test:ci": "playwright test --project=chrome --grep-invert @youtube",
     "seed:demo": "node scripts/seed-demo.mjs",
-    "clean:demo": "node scripts/clean-demo.mjs"
+    "clean:demo": "node scripts/clean-demo.mjs",
+    "test:next-timing": "playwright test scene-next-timing --project=chrome --repeat-each=5 --retries=0",
+    "test:play": "playwright test scene-play-timing --project=chrome --grep-invert 시간",
+    "test:play10": "playwright test scene-player --project=chrome --repeat-each=10 --retries=0 --trace=on",
+    "test:player": "playwright test scene-player --project=chrome --retries=0"
   },
   "keywords": [],
   "author": "",
