@@ -8,30 +8,37 @@ import { Loading } from "../../components/Loading";
 import { finishOAuth } from "../../features/auth/api";
 
 export function AuthCallbackPage() {
-  const [params] = useSearchParams();
   const navigate = useNavigate();
+  const started = useRef(false);
+
+  // props 나 state 로 계산할 수 있는건 Effect 에서 계산하지 말라고 함. 이유는 stale Error 로 한번 렌더링 -> 업데이트된 Error 로 재렌더링 -> 낭비
+  const [params] = useSearchParams();
+  const code = params.get("code");
+  const next = params.get("next") || "/";
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/"; // 계정 인증 받은 후 다시 내 서비스로
+
   const [error, setError] = useState("");
-  const started = useRef(false); // 개발 모드에서 effect가 두 번 돌아도 code는 한 번만 씀 (두 번째는 실패함)
+  const codeError = params.get("error_description") ?? "로그인 정보가 없어요";
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    const code = params.get("code");
-    const next = params.get("next") || "/";
-    const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/"; // 다른 사이트로 튕기지 않게 우리 주소만
-    if (!code) {
-      setError(params.get("error_description") ?? "로그인 정보가 없어요");
-      return;
-    }
-    finishOAuth(code)
-      .then(() => navigate(safeNext, { replace: true }))
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : "로그인하지 못했어요"));
-  }, [params, navigate]);
+    // 외부 로그인과 싱크 맞추기, 렌더링 마다 code 또는 navigate 값이 바뀌었을 때 실행
+    if (started.current) return; // OAuth code 는 한번 쓰면 만료
+    started.current = true; // Supabase 인증 서버와 교환 시작
 
-  if (!error) return <Loading label="로그인하는 중…" />;
+    // 외부 시스템과의 싱크를 외부에 두면 안되는 이유 : 렌더 중에 사이드 이펙트(code 보내 Supabase 인증 서버에 로그인 세션 받아오기)
+    if (!code) return;
+    finishOAuth(code) // external system (Supabase 인증 서버) 에 코드 교환
+      .then(() => navigate(safeNext, { replace: true }))
+      .catch((e: unknown) =>
+        setError(e instanceof Error ? e.message : "로그인하지 못했어요"),
+      ); // 이거도 setState 인데 왜 lint 경고에 안 뜬 이유는 Effect 이후 OAuth 를 받은 이후에 state 업데이트 하는 정상 동작
+  }, [code, navigate, safeNext]);
+
+  const msg = code ? error : codeError;
+  if (!msg) return <Loading label="로그인하는 중…" />;
   return (
     <AuthCard title="로그인하지 못했어요">
-      <p style={{ color: "var(--text-2)", fontSize: 14 }}>{error}</p>
+      <p style={{ color: "var(--text-2)", fontSize: 14 }}>{msg}</p>
       <Link to="/login">로그인 화면으로</Link>
     </AuthCard>
   );
